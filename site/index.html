@@ -284,6 +284,8 @@ float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);
 const mat3 M3=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=M3*p*2.03;a*=.5;}return s;}
 float ridge(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){float n=1.-abs(2.*ns(p)-1.);s+=a*n*n;p=M3*p*2.1;a*=.5;}return s;}
+float fbm3(vec3 p){float a=.54,s=0.;for(int i=0;i<3;i++){s+=a*ns(p);p=M3*p*2.03;a*=.5;}return s;}
+float ridge3(vec3 p){float a=.53,s=0.;for(int i=0;i<3;i++){float n=1.-abs(2.*ns(p)-1.);s+=a*n*n;p=M3*p*2.1;a*=.5;}return s;}
 vec2 cell(vec3 x){vec3 p=floor(x),f=fract(x);vec2 r=vec2(8.);
  for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 b=vec3(i,j,k);vec3 q=b-f+h3(p+b);float d=dot(q,q);if(d<r.x)r=vec2(d,r.x);else if(d<r.y)r.y=d;}
  return sqrt(r);}
@@ -330,13 +332,13 @@ void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N
  gl_FragColor=vec4(c,1.);}`,
 // เปลือกดาว Tron ที่แตกเป็นแผ่น
 shell:`varying vec2 vK;
-float H(vec3 p){return ridge(p*3.)*.8+fbm(p*14.)*.25;}
+float H(vec3 p){return ridge3(p*3.)*.8+fbm3(p*14.)*.25;}
 ${BUMP}
 void main(){vec3 V=normalize(cameraPosition-vW);float wall=vK.x;vec3 no=normalize(vNo);
  vec3 n=toW(bump(vO,no,.004,mix(.13,.06,step(.02,wall))));
- float h=H(vO);vec2 c=cell(vO*3.4+fbm(vO*5.)*.7);float crack=1.-smoothstep(.0,.075,c.y-c.x);
- vec2 c2=cell(vO*9.);crack+=.45*(1.-smoothstep(0.,.07,c2.y-c2.x))*smoothstep(.45,.65,fbm(vO*2.5+4.));
- vec3 alb=mix(vec3(.025,.006,.008),uC*.62,smoothstep(.3,.85,h));alb*=.55+.8*fbm(vO*22.);
+ float h=H(vO);float crack=0.;if(wall<.1){vec2 c=cell(vO*3.4+fbm3(vO*5.)*.7);crack=1.-smoothstep(.0,.075,c.y-c.x);
+ float mk=smoothstep(.45,.65,fbm3(vO*2.5+4.));if(mk>.01){vec2 c2=cell(vO*9.);crack+=.45*(1.-smoothstep(0.,.07,c2.y-c2.x))*mk;}}
+ vec3 alb=mix(vec3(.025,.006,.008),uC*.62,smoothstep(.3,.85,h));alb*=.55+.8*fbm3(vO*22.);
  vec3 col=lit(alb,n,V,26.,.22);
  vec3 hot=mix(vec3(2.6,.04,.05),vec3(5.,1.1,.35),smoothstep(.3,.9,fbm(vO*6.+vec3(0.,uT*.12,0.))));
  col+=hot*crack*(.55+.45*sin(uT*.9+vK.y*20.))*(1.-smoothstep(0.,.1,wall));
@@ -345,7 +347,7 @@ void main(){vec3 V=normalize(cameraPosition-vW);float wall=vK.x;vec3 no=normaliz
  col+=uC*pow(1.-max(dot(n,V),0.),4.)*.5;
  gl_FragColor=vec4(col,1.);}`,
 magma:`void main(){vec3 V=normalize(cameraPosition-vW);
- vec3 q=vO*3.+vec3(0.,uT*.06,0.);float w=fbm(q),n=ridge(q*1.4+w*2.2);
+ vec3 q=vO*3.+vec3(0.,uT*.06,0.);float w=fbm3(q),n=ridge3(q*1.4+w*2.2);
  vec3 c=mix(vec3(.5,.0,.01),vec3(5.5,.55,.16),smoothstep(.25,.75,n));c+=vec3(7.,2.6,1.)*smoothstep(.7,.95,n);
  gl_FragColor=vec4(c*(.6+.6*max(dot(vN,V),0.)),1.);}`,
 // ดาวก๊าซ Solana
@@ -377,23 +379,23 @@ ring:`uniform float uFade;void main(){if(uFade>.97)discard;float r=length(vO.xz)
  gl_FragColor=vec4(c*(.72*sh+.03+fw*.8),clamp(d*1.15,0.,.96)*(1.-uFade));}`,
 // ดวงอาทิตย์ BSC
 star:`void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW);float mu=max(dot(normalize(vN),V),0.);
- vec3 q=p*3.2+vec3(uT*.03,-uT*.02,0.);float w=fbm(q+fbm(q*1.7+uT*.04)*1.8);float fil=pow(ridge(p*4.6+w*1.5+uT*.02),2.);
- vec2 g=cell(p*17.+w*2.+uT*.05);float gr=smoothstep(.0,.35,g.y-g.x);float spot=smoothstep(.66,.74,fbm(p*2.3+11.));
+ vec3 q=p*3.2+vec3(uT*.03,-uT*.02,0.);float w=fbm(q+fbm3(q*1.7+uT*.04)*1.8);float fil=pow(ridge(p*4.6+w*1.5+uT*.02),2.);
+ vec2 g=cell(p*17.+w*2.+uT*.05);float gr=smoothstep(.0,.35,g.y-g.x);float spot=smoothstep(.66,.74,fbm3(p*2.3+11.));
  vec3 c=mix(vec3(.30,.045,.0),uC*1.15,smoothstep(.28,.72,w)*.8+gr*.22);c+=vec3(3.2,1.7,.3)*pow(fil,2.2)*1.3;
  c*=mix(1.,.16,spot);c*=.38+.8*pow(mu,.55);c+=vec3(1.3,.5,.03)*pow(1.-mu,3.);
  gl_FragColor=vec4(c,1.);}`,
-corona:`void main(){vec2 u=vU*2.-1.;float r=length(u)*3.3,a=atan(u.y,u.x);if(r>3.3)discard;
- vec3 d=vec3(cos(a),sin(a),0.);float n=fbm(vec3(d.xy*3.2,r*.55-uT*.13));float n2=fbm(vec3(d.xy*9.,r*.9-uT*.2+5.));
+corona:`void main(){vec2 u=vU*2.-1.;float r=length(u)*3.3,a=atan(u.y,u.x);if(r>3.3||r<.8)discard;
+ vec3 d=vec3(cos(a),sin(a),0.);float n=fbm3(vec3(d.xy*3.2,r*.55-uT*.13));float n2=fbm3(vec3(d.xy*9.,r*.9-uT*.2+5.));
  float x=max(r-.96,0.);float g=exp(-x*3.1)*1.0+exp(-x*(1.6+3.2*n))*pow(n2,1.7)*2.2;
  g*=smoothstep(3.3,1.4,r);
  gl_FragColor=vec4(mix(vec3(1.,.42,.03),uC,exp(-x*2.))*g*.8,1.);}`,
 prom:`void main(){float s=sin(vU.x*3.14159265);float n=ridge(vec3(vO.xy*6.,uT*.25+vO.z*6.));vec3 V=normalize(cameraPosition-vW);
  float e=pow(max(dot(normalize(vN),V),0.),1.3);gl_FragColor=vec4(vec3(4.2,1.35,.12)*n*e*(.45+.55*s),1.);}`,
 // ดาวมหาสมุทร Base
-ocean:`float H(vec3 p){return fbm(p*7.+vec3(uT*.012));}
+ocean:`float H(vec3 p){return fbm3(p*7.+vec3(uT*.012));}
 ${BUMP}
 void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW);vec3 q=p*2.2;float w=fbm(q+vec3(uT*.01,0.,0.));
- float cl=fbm(p*vec3(3.,5.,3.)+w*2.4);cl=smoothstep(.47,.72,cl);float land=smoothstep(.57,.60,fbm(p*2.6+20.)+.12*fbm(p*14.));
+ float cl=fbm(p*vec3(3.,5.,3.)+w*2.4);cl=smoothstep(.47,.72,cl);float land=smoothstep(.57,.60,fbm(p*2.6+20.)+.12*fbm3(p*14.));
  vec3 n=toW(bump(p,p,.006,mix(.02,.12,max(cl,land))));
  vec3 alb=mix(uC*vec3(.35,.6,.62),uC*vec3(1.,2.6,1.15)+vec3(0.,.03,.0),smoothstep(.40,.6,fbm(p*2.6+20.)));
  alb=mix(alb,vec3(.035,.06,.13),land);alb=mix(alb,vec3(.55,.63,.78),cl*.9);
