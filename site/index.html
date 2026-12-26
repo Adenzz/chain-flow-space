@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chain Flow Space</title>
+<meta name="claude:search" content="แผนที่อวกาศ 3D เต็มจอแบบยานสำรวจ แสดงสเตเบิลคอยน์ไหลเข้าออก 9 บล็อกเชน พร้อมโหมดวอลลุ่มเทรด DEX และเงินฝาก DeFi สลับช่วง 24 ชม. 7 วัน 30 วัน แตะดาวเพื่อบินเข้าไปดูตัวเลขและข่าว A cinematic full-screen 3D stablecoin flow, DEX volume and DeFi TVL map with GPU particle streams.">
+<meta name="description" content="เงินคริปโตไหลเข้าเชนไหน ดูเงินไหล วอลลุ่มเทรด DEX และเงินฝาก DeFi ของ 9 เชนแบบ 3D">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chain Flow">
+<meta name="theme-color" content="#02030a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="Chain Flow Space"><meta property="og:description" content="เงินคริปโตไหลเข้าเชนไหน ดูแบบ 3D ได้เลย">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#02030a;--glass:rgba(6,10,26,.74);--line:rgba(150,170,230,.28);--text:#eef1fd;--dim:#a7b1d4;--in:#3dffc0;--out:#ff7d5c;--trade:#ffd76a;--defi:#93d0ff;--pad:18px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--disp:"Chakra Petch","Sukhumvit Set",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.55 "IBM Plex Sans Thai","Sukhumvit Set",system-ui,sans-serif}
+button{font:500 14px/1.2 var(--disp);color:var(--text);background:var(--glass);border:1px solid var(--line);border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--text)}
+button[aria-pressed=true]{background:var(--text);color:#060a1a;border-color:var(--text)}
+button:disabled{opacity:.38;cursor:not-allowed;border-color:var(--line)}
+:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+.sub{color:var(--dim);font-size:13px}.in{color:var(--in)}.out{color:var(--out)}.trade{color:var(--trade)}.defi{color:var(--defi)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;height:100dvh;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage canvas{display:block;width:100%;height:100%}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tag{position:absolute;left:0;top:0;font:700 14px/1.2 var(--disp);white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000,0 0 10px #000,0 0 2px #000;text-align:center;transition:opacity .3s}
+</style>
+<div id="stage"><svg id="lead" aria-hidden="true"><path fill="none" stroke="#eef1fd" stroke-width="1"/><circle r="3.5" fill="#eef1fd"/></svg></div>
+<style>
+#top{position:fixed;left:var(--pad);right:var(--pad);top:calc(var(--pad) + var(--st));display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+#top button{pointer-events:auto}
+#top>div:first-child{text-shadow:0 0 6px #000,0 0 14px #000,0 0 2px #000}
+h1{font:700 17px/1.2 var(--disp);margin:0}
+#head{margin-top:14px;transition:opacity .3s}
+#head b{display:block;font:700 34px/1.12 var(--disp)}
+.focused #head{opacity:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
+</style>
+<div id="top">
+  <div>
+    <h1>Chain Flow Space</h1>
+    <div class="sub" id="status" role="status"></div>
+    <div id="head"></div>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="โหมด" id="modes">
+      <button data-mode="flow" aria-pressed="true">เงินไหล</button>
+      <button data-mode="trade" aria-pressed="false">เทรด DEX</button>
+      <button data-mode="defi" aria-pressed="false">ฝาก DeFi</button></div>
+    <div class="seg" role="group" aria-label="ช่วงเวลา">
+      <button data-range="d" aria-pressed="false" disabled title="ต้องใช้ข้อมูลสด">24 ชม.</button>
+      <button data-range="w" aria-pressed="true">7 วัน</button>
+      <button data-range="m" aria-pressed="false">30 วัน</button></div>
+    <div class="seg" role="group" aria-label="เหรียญ" id="coins">
+      <button data-coin="total" aria-pressed="true">รวม</button>
+      <button data-coin="USDT" aria-pressed="false" disabled title="ต้องใช้ข้อมูลสด">USDT</button>
+      <button data-coin="USDC" aria-pressed="false" disabled title="ต้องใช้ข้อมูลสด">USDC</button></div>
+  </div>
+</div>
+<style>
+#tools{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;transition:right .4s}
+#tools button{width:42px;height:42px;padding:0;display:grid;place-items:center}
+#tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+#opt{position:fixed;right:calc(var(--pad) + 52px);top:50%;transform:translateY(-50%);width:250px;background:var(--glass);border:1px solid var(--line);border-radius:4px;padding:14px;backdrop-filter:blur(10px);z-index:5}
+#opt .grp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+</style>
+<div id="tools">
+  <button id="zin" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="full" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="optb" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></button>
+</div>
+<div id="opt" hidden>
+  <div class="sub">ชั้นที่แสดง</div>
+  <div class="grp"><button data-layer="flow" aria-pressed="true">เอฟเฟกต์ข้อมูล</button><button data-layer="tags" aria-pressed="true">ป้ายชื่อ</button><button data-layer="orbits" aria-pressed="true">วงโคจร</button></div>
+  <div class="sub">ขนาดดาวตาม</div>
+  <div class="grp"><button data-size="mc" aria-pressed="true">Market cap</button><button data-size="cap" aria-pressed="false">สเตเบิลบนเชน</button></div>
+  <button id="reload">ดึงข้อมูลใหม่</button>
+  <p class="sub" id="leg" style="margin:12px 0 0"></p>
+</div>
+<style>
+#detail{position:fixed;right:calc(var(--pad) + 60px);top:50%;width:352px;max-height:calc(100dvh - 210px);overflow:auto;padding:16px 18px;background:var(--glass);border-top:1px solid var(--text);backdrop-filter:blur(10px);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .45s .5s,visibility 0s .95s}
+.focused #detail{opacity:1;visibility:visible;transition:opacity .45s .7s}
+.name{font:700 22px/1.2 var(--disp)}
+.big{font:700 40px/1.1 var(--disp);margin-top:10px}.note{font-size:12.5px;color:var(--dim);margin:8px 0 10px}
+table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px}th{font-weight:400;color:var(--dim);text-align:right;padding:3px 0}th:first-child{text-align:left}td{text-align:right;font-weight:600;padding:3px 0}tr.on th:first-child{color:var(--text);font-weight:600}thead th{font-size:12.5px;border-bottom:1px solid var(--line)}
+dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-size:14px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600}
+.news{border-top:1px solid var(--line);padding-top:10px;font-size:14px}.news a{color:var(--in)}.news ul{list-style:none;margin:8px 0;padding:0}.news li{margin:0 0 10px;line-height:1.4}.news li a{display:block;color:var(--text);text-decoration-color:var(--line);text-underline-offset:3px}.news li a:hover{text-decoration-color:var(--in)}
+.x{float:right;min-height:32px}
+#rail{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + var(--sb));display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+#rail button{height:62px;text-align:left;padding:8px 10px;position:relative;overflow:hidden;min-width:0}
+#rail .n{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#rail .v{font:700 16px/1.3 var(--disp)}
+#rail i{position:absolute;left:0;bottom:0;height:3px}
+#rail [aria-pressed=true] .in{color:#00704f}#rail [aria-pressed=true] .out{color:#b52c0c}#rail [aria-pressed=true] .trade{color:#7a5600}#rail [aria-pressed=true] .defi{color:#0b5a94}
+.dot{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%}
+@media(max-width:860px){
+  :root{--pad:12px}
+  #top{flex-direction:column;gap:10px}.ctl{justify-content:flex-start;gap:8px}#head{order:3;margin-top:8px}#head b{font-size:24px}
+  .focused #head{display:none}
+  .tag{font-size:11.5px}
+  #tools{top:auto;bottom:calc(92px + var(--sb));transform:none;flex-direction:row}#zin,#zout{display:none!important}#opt{top:auto;bottom:calc(144px + var(--sb));max-height:60dvh;overflow:auto;transform:none;right:12px;width:min(250px,calc(100vw - 80px))}
+  #rail{display:flex;overflow-x:auto;left:0;right:0;padding:0 12px;scrollbar-width:none}#rail button{flex:0 0 118px}
+  #detail{left:0;right:0;width:auto;top:auto;bottom:calc(86px + var(--sb));max-height:44dvh;padding:14px 16px;transform:translateY(30px);transition:opacity .3s,transform .4s,visibility 0s .4s}
+  .focused #detail{transform:none;transition:opacity .4s .5s,transform .4s .5s}
+  .focused #tools{display:none}.big{font-size:32px;margin-top:6px}dl{margin:8px 0}
+}
+@media(min-width:861px) and (max-width:1150px){#rail button{padding:8px 7px;font-size:12.5px}#rail .v{font-size:14px}}
+@media(max-height:640px) and (min-width:861px){#head b{font-size:24px}#detail{max-height:calc(100dvh - 170px);top:46%}}
+</style>
+<div id="detail" aria-live="polite"></div>
+<div id="rail"></div>
+<style>#hint{position:fixed;left:50%;bottom:calc(104px + var(--sb));transform:translateX(-50%);max-width:calc(100vw - 24px);width:max-content;height:auto;padding:10px 16px;font:600 14.5px/1.45 "IBM Plex Sans Thai",sans-serif;background:var(--text);color:#060a1a;border-radius:4px;z-index:6}#opt a{color:var(--in)}@media(max-width:860px){#hint{bottom:calc(154px + var(--sb))}}</style>
+<button id="hint" hidden>แตะดาวเพื่อดูตัวเลขและข่าว ลากเพื่อหมุน</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ค่าสำรอง (USD): สเตเบิลคอยน์จาก DefiLlama 25 ธ.ค. 2026, market cap 23-26 ธ.ค. 2026
+const CHAINS=[
+ {n:"Ethereum",col:"#627EEA",col2:null,coinId:"ethereum",mc:190600000000.0,sym:"ETH",gas:"ETH",id:"ethereum",d:-75.7e6,p:-0.06,cap:130.083e9,news:"รอบ 30 วันยังเพิ่ม และ USDC บนเชนโตขึ้น ไม่พบข่าวที่อธิบายรอบ 7 วันนี้"},
+ {n:"Tron",col:"#EF0027",col2:null,coinId:"tron",mc:27200000000.0,sym:"TRX",gas:"TRX",id:"tron",d:-1.2e9,p:-1.26,cap:90.782e9,news:"GSR: USDT บน Tron ลดราว $1.8B ในสัปดาห์ถึง 21 ธ.ค. และ Tether เผา 2.5B จากคลังเมื่อ 17 ธ.ค. (เป็นสต็อกในคลัง ไม่ได้ระบุเหตุผล)",src:"https://www.gsr.io/insights/tokenized-asset-growth"},
+ {n:"Solana",col:"#9945FF",col2:"#14F195",coinId:"solana",mc:35700000000.0,sym:"SOL",gas:"SOL",id:"solana",d:-210.3e6,p:-1.65,cap:12.548e9,news:"รอบ 30 วัน USDC ลดราว $1.15B ขณะที่ SoFiUSD และ USDGO โตขึ้น บทความไม่ระบุสาเหตุ",src:"https://thecurrencyanalytics.com/stable-coins/usdc-loses-solana-stablecoin-majority-sofiusd-usdgo-316672"},
+ {n:"BSC",col:"#F3BA2F",col2:null,coinId:"binancecoin",mc:60800000000.0,sym:"BNB",gas:"BNB",id:"binancecoin",d:-190.7e6,p:-1.53,cap:12.293e9,news:"ไม่พบข่าวที่อธิบายรอบนี้"},
+ {n:"Hyperliquid L1",col:"#97FCE4",col2:"#0E4D45",coinId:"hyperliquid",mc:17300000000.0,sym:"HYPE",gas:"HYPE",id:"hyperliquid",d:62.2e6,p:1.11,cap:5.676e9,news:"ไม่พบข่าวที่อธิบายรอบนี้"},
+ {n:"Base",col:"#0052FF",col2:null,coinId:null,mc:null,sym:null,gas:"ETH",id:"ethereum",d:122.3e6,p:2.40,cap:5.221e9,news:"โพสต์ช่วงถึง 18 ธ.ค. ชี้ว่าเงินเข้าส่วนหนึ่งมาจาก BRLV (อิงเงินเรียลบราซิล) และ USDC คนละช่วงกับตัวเลขนี้",src:"https://www.kucoin.com/news/insight/USDC/6b25888c33dda90007d3319a"},
+ {n:"Arbitrum",col:"#12AAFF",col2:"#213147",coinId:"arbitrum",mc:768000000.0,sym:"ARB",gas:"ETH",id:"ethereum",d:-157.3e6,p:-4.94,cap:3.025e9,news:"ไม่พบข่าวที่อธิบายรอบนี้"},
+ {n:"Robinhood Chain",col:"#CCFF00",col2:null,coinId:null,mc:null,sym:null,gas:"ETH",id:null,d:-23.6e6,p:-2.49,cap:924.39e6,news:"TokenPost: 21 ธ.ค. สเตเบิลคอยน์กับ ETH ไหลเข้าสุทธิราว $29.8M ในวันเดียว แม้รวมทั้งรอบ 7 วันยังติดลบ",src:"https://www.tokenpost.com/news/investing/81002"},
+ {n:"Polygon",col:"#8247E5",col2:null,coinId:"polygon-ecosystem-token",mc:610000000.0,sym:"POL",gas:"POL",id:"polygon-ecosystem-token",d:-240.2e6,p:-8.73,cap:2.513e9,news:"ไม่พบข่าวที่อธิบายรอบนี้"}
+];
+
+// ค่าสำรองจาก DefiLlama: dx = วอลลุ่ม DEX 24 ชม./7 วัน/30 วัน (25 ธ.ค. 2026), tv = TVL และ % เปลี่ยน 1/7/30 วัน (26 ธ.ค. 2026), m30 = สเตเบิลคอยน์ 30 วัน (25 ธ.ค. 2026)
+const SAVED={
+ "Ethereum":{m30:2.6e9,dx:[1.119e9,6.971e9,42.766e9],tv:[33.407e9,.55,2.75,-8.37]},
+ "Tron":{m30:-2.7e9,dx:[34.64e6,400.39e6,2.096e9],tv:[4.006e9,-.45,1.43,-9.20]},
+ "Solana":{m30:-708.2e6,dx:[1.286e9,7.031e9,33.323e9],tv:[4.056e9,-.96,.69,-12.36]},
+ "BSC":{m30:-378.1e6,dx:[570.39e6,4.718e9,21.607e9],tv:[3.703e9,-.18,4.08,-14.72]},
+ "Hyperliquid L1":{m30:-145.8e6,dx:[130.43e6,1.226e9,8.26e9],tv:[2.339e9,-.29,3.17,5.29]},
+ "Base":{m30:416.9e6,dx:[952.36e6,6.791e9,31.519e9],tv:[4.159e9,-.41,7.19,-12.35]},
+ "Arbitrum":{m30:-1.1e9,dx:[127.36e6,938.75e6,4.72e9],tv:[1.104e9,.46,3.49,-9.19]},
+ "Polygon":{m30:-450.4e6,dx:[38.61e6,278.34e6,2.172e9],tv:[596.04e6,-.52,.79,.27]},
+ "Robinhood Chain":{m30:-62.1e6,dx:[157.18e6,1.582e9,9.746e9],tv:[1.013e9,1.61,3.10,5.51]}
+};
+const KIND={"Ethereum":"ดาวผลึกคริสตัลยักษ์","Tron":"ดาวลาวาที่กำลังแตก","Solana":"ดาวก๊าซยักษ์มีวงแหวน","BSC":"ดวงอาทิตย์ทองคำ","Hyperliquid L1":"ดาวของเหลว","Base":"ดาวมหาสมุทรกับสถานีวงแหวน","Arbitrum":"ดาวหางน้ำแข็ง","Polygon":"ดาวหินผ่าซีก แกนอเมทิสต์","Robinhood Chain":"ดาวโดนัท เมืองนีออน"};
+const RN={d:"24 ชม.",w:"7 วัน",m:"30 วัน"},RI={d:0,w:1,m:2};
+let mode="flow",coin="total",range="w",live=null,liveDx={},liveTv={},prices={},sel=-1,sizeBy="mc",gl=null;
+const $=i=>document.getElementById(i);
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const usd=a=>"$"+(a>=1e9?(a/1e9).toFixed(2)+"B":(a/1e6).toFixed(1)+"M");
+const money=v=>Math.abs(v)<5e4?"$0":(v<0?"-":"+")+usd(Math.abs(v));
+const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
+const cls=v=>Math.abs(v)<5e4?"":v>0?"in":"out";
+const short=c=>c.n.replace(/ L1| Chain/,"");
+const mcap=c=>c.coinId?(prices[c.coinId]?.mc||c.mc):null;
+const capOf=c=>live?live[c.n][coin].now:c.cap;
+// สเตเบิลคอยน์เข้าออก, null = ไม่มีข้อมูล
+function flow(c,r=range){
+  if(!live){if(r==="d")return null;const d=r==="w"?c.d:SAVED[c.n].m30;return{d,p:r==="w"?c.p:d/(c.cap-d)*100}}
+  const x=live[c.n][coin],d=x.now-x[r];return{d,p:x[r]?d/x[r]*100:0};
+}
+// วอลลุ่ม DEX และ TVL
+const dex=(c,r=range)=>(liveDx[c.n]||SAVED[c.n].dx)[RI[r]];
+function tvl(c,r=range){const t=liveTv[c.n]||SAVED[c.n].tv,p=t[RI[r]+1];return{v:t[0],p,d:t[0]-t[0]/(1+p/100)}}
+const raw1=c=>mode==="flow"?flow(c).d:mode==="trade"?dex(c):tvl(c).v;
+const strength=d=>Math.abs(d)<5e4?.03:Math.max(.12,Math.min(1,(Math.log10(Math.abs(d)+1)-6.6)/2.7));
+// ระดับความแรงของเอฟเฟกต์: k ความเข้ม, s ทิศ, sp ความเร็ว
+function lvl(c){
+  if(mode==="flow"){const v=flow(c);return{k:strength(v.d),s:v.d<0?-1:1,sp:.7+1.6*Math.min(1,Math.abs(v.p)/8)}}
+  const mx=Math.max(...CHAINS.map(raw1)),k=Math.max(.1,1-Math.log10(mx/raw1(c))/2);return{k,s:1,sp:mode==="trade"?.8+2*k:1};
+}
+const big=c=>mode==="flow"?`<span class="${cls(raw1(c))}">${money(raw1(c))}</span>`:`<span class="${mode}">${usd(raw1(c))}</span>`;
+const label=c=>`${short(c)}<br>${big(c)}`;
+const order=()=>CHAINS.map((c,i)=>[i,raw1(c)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+const LEG={flow:`<span class="in">เขียววิ่งเข้าดาว = เงินเพิ่ม</span><br><span class="out">ส้มวิ่งออก = เงินลด</span><br>หนาแน่นตามจำนวนดอลลาร์ (สเกล log) เร็วตาม % หลุมดำเป็นแค่จุดศูนย์กลางของภาพ ไม่ได้บอกว่าเงินย้ายมาจากเชนไหน`,
+  trade:`<span class="trade">พายุรอบดาว = วอลลุ่มเทรดบน DEX</span><br>ยิ่งเทรดมาก พายุยิ่งใหญ่ หนาแน่น และหมุนเร็ว (สเกล log) ไม่รวมฟิวเจอร์สและกระดานเทรดแบบรวมศูนย์`,
+  defi:`<span class="defi">เกราะรอบดาว = เงินฝากใน DeFi (TVL)</span><br>ยิ่งฝากมาก เกราะยิ่งสว่าง (สเกล log) TVL ขยับตามราคาเหรียญด้วย`};
+function render(){
+  if(mode==="flow"&&!live&&range==="d")range="w";
+  document.querySelectorAll("[data-range]").forEach(b=>{const off=mode==="flow"&&!live&&b.dataset.range==="d";b.disabled=off;b.title=off?"ต้องใช้ข้อมูลสด":"";b.setAttribute("aria-pressed",b.dataset.range===range)});
+  $("coins").hidden=mode!=="flow";$("leg").innerHTML=LEG[mode]+" ขนาดดาวย่อส่วนต่างให้เห็นดาวเล็ก<br><br>ข้อมูล: <a href='https://defillama.com' target='_blank' rel='noopener'>DefiLlama</a>, <a href='https://www.coingecko.com' target='_blank' rel='noopener'>CoinGecko</a> ใช้ดูภาพรวมเท่านั้น ไม่ใช่คำแนะนำการลงทุน";
+  const o=order(),T=CHAINS[o[0]],n=CHAINS.length,what=coin==="total"?"สเตเบิลคอยน์":coin,S=f=>CHAINS.reduce((s,c)=>s+f(c),0);
+  let h;
+  if(mode==="flow"){const s=S(c=>flow(c).d);h=(raw1(T)>=5e4?`<span class="sub">เงินเข้ามากสุดใน ${RN[range]}</span><b>${short(T)} ${big(T)}</b>`:`<b>ไม่มีเชนไหนเงินเข้าใน ${RN[range]}</b>`)+`<span class="sub">${what} รวม ${n} เชน <span class="${cls(s)}">${money(s)}</span></span>`}
+  else if(mode==="trade")h=`<span class="sub">เทรด DEX มากสุดใน ${RN[range]}</span><b>${short(T)} ${big(T)}</b><span class="sub">รวม ${n} เชน ${usd(S(c=>dex(c)))}</span>`;
+  else{const s=S(c=>tvl(c).d),v=S(c=>tvl(c).v);h=`<span class="sub">เงินฝาก DeFi มากสุดตอนนี้</span><b>${short(T)} ${big(T)}</b><span class="sub">รวม ${n} เชน ${usd(v)} <span class="${cls(s)}">${pct(s/(v-s)*100)}</span> ใน ${RN[range]}</span>`}
+  $("head").innerHTML=h;
+  const K=CHAINS.map(c=>lvl(c).k),mx=Math.max(...K);
+  $("rail").innerHTML=o.map(i=>{const c=CHAINS[i],col=mode==="flow"?(raw1(c)<0?"out":"in"):mode;return`<button data-i="${i}" aria-pressed="${i===sel}"><span class="n"><span class="dot" style="background:${c.col}"></span>${short(c)}</span><span class="v">${big(c)}</span><i style="width:${K[i]/mx*100}%;background:var(--${col})"></i></button>`}).join("");
+  if(sel>=0)detail(CHAINS[sel],what);
+  if(gl)gl.sync();
+}
+// ข่าวสดจากตัวช่วยบนเครื่อง (news-helper.mjs) ถ้าไม่ได้เปิดไว้จะใช้ข่าวที่บันทึกไว้
+let NEWS=null;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+" นาทีก่อน":m<1440?Math.round(m/60)+" ชม. ก่อน":Math.round(m/1440)+" วันก่อน"};
+function newsHTML(c){
+  const saved=`<span class="sub">ข่าวช่วงใกล้กัน (บันทึกเมื่อ 27 ธ.ค. 2026)</span><br>${c.news}${c.src?` <a href="${c.src}" target="_blank" rel="noopener">อ่านต้นทาง</a>`:""}`;
+  if(!NEWS)return saved;
+  const span={d:1,w:7,m:30}[range]*864e5,L=NEWS.items.filter(i=>i.chains[c.n]&&Date.now()-i.t<span&&/^https?:/.test(i.url)),day=t=>Math.floor((Date.now()-t)/864e5);
+  // ข่าวที่พาดหัวถึงเชนนี้โดยตรงมาก่อน แล้วค่อยเรียงตามความใหม่
+  L.sort((a,b)=>(b.chains[c.n]-day(b.t)*.35)-(a.chains[c.n]-day(a.t)*.35)||b.t-a.t);
+  const old=Date.now()-NEWS.updated>36e5;
+  return`<span class="sub">ข่าวช่วงใกล้กัน ใน ${RN[range]} (${old?"ตัวช่วยไม่ได้อัปเดตตั้งแต่ ":"อัปเดต "}${new Date(NEWS.updated).toLocaleString("th-TH",old?{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"})})</span>`+
+    (L.length?`<ul>${L.slice(0,5).map(i=>`<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a><span class="sub">${esc(i.source)}, ${ago(i.t)}</span></li>`).join("")}</ul><span class="sub">ข่าวที่พูดถึงเชนนี้ ไม่ได้แปลว่าเป็นสาเหตุที่เงินไหล</span>`:`<div>ยังไม่พบข่าวของเชนนี้ในช่วง ${RN[range]}</div>`);
+}
+function detail(c,what){
+  const R=Object.keys(RN),pr=c.coinId&&prices[c.coinId],m=mcap(c),row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`,t=tvl(c),f=mode==="flow"&&flow(c);
+  const tr=(k,name,fn)=>`<tr class="${mode===k?"on":""}"><th scope="row">${name}</th>${R.map(r=>`<td>${fn(r)}</td>`).join("")}</tr>`;
+  const sub1=mode==="flow"?`<span class="${cls(f.d)}">${pct(f.p)}</span> ใน ${RN[range]}`:mode==="trade"?`วอลลุ่ม DEX ใน ${RN[range]}`:`ฝากใน DeFi <span class="${t.p<0?"out":"in"}">${pct(t.p)}</span> ใน ${RN[range]}`;
+  const old=[!live&&"เงินไหล",!liveDx[c.n]&&"เทรด",!liveTv[c.n]&&"DeFi"].filter(Boolean);
+  $("detail").innerHTML=`<button class="x" id="back">ดูทั้งระบบ</button><div class="name">${c.n}</div><div class="sub">${KIND[c.n]}</div>
+  <div class="big">${big(c)}</div><div>${sub1}</div>
+  <table><thead><tr><th></th>${R.map(r=>`<th scope="col">${RN[r]}</th>`).join("")}</tr></thead><tbody>
+  ${tr("flow","เงินไหล",r=>{const x=flow(c,r);return x?`<span class="${cls(x.d)}">${money(x.d)}</span>`:`<span title="ต้องใช้ข้อมูลสด">-</span>`})}
+  ${tr("trade","เทรด DEX",r=>usd(dex(c,r)))}
+  ${tr("defi","TVL เปลี่ยน",r=>{const p=tvl(c,r).p;return`<span class="${p<0?"out":"in"}">${pct(p)}</span>`})}</tbody></table>
+  <dl>${row("เงินฝาก DeFi (TVL)",usd(t.v))}${row(what+" บนเชน",usd(capOf(c)))}${m?row("Market cap "+c.sym,usd(m)):row("เหรียญประจำเชน","ไม่มี")}${pr?row("ราคา "+c.sym,"$"+pr.price.toLocaleString()):""}${row("เหรียญแก๊ส",c.gas)}</dl>
+  <div class="note">${c.n==="Hyperliquid L1"?"วอลลุ่มไม่รวมฟิวเจอร์ส ซึ่งเป็นธุรกิจหลักของเชนนี้ ":""}TVL ขยับตามราคาเหรียญด้วย ไม่ได้แปลว่ามีเงินฝากใหม่เสมอไป${old.length?` ค่าสำรอง 25-26 ธ.ค. 2026: ${old.join(", ")}`:""}</div>
+  <div class="news">${newsHTML(c)}</div>`;
+  $("back").onclick=()=>go(-1);
+}
+function go(i){sel=i;document.body.classList.toggle("focused",i>=0);render();if(gl)gl.focus(i);
+  if(i>=0){$("detail").scrollTop=0;const b=$("rail").querySelector(`[data-i="${i}"]`),r=$("rail");r.scrollTo({left:b.offsetLeft-r.clientWidth/2+59,behavior:still?"auto":"smooth"})}}
+/* ---------- shaders ---------- */
+const NOISE=`
+#define PI 3.14159265
+#define pow(a,b) pow(max(a,1e-5),b)
+uniform float uT;uniform vec3 KEY;
+float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);
+ return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
+  mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+const mat3 M3=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=M3*p*2.03;a*=.5;}return s;}
+float ridge(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){float n=1.-abs(2.*ns(p)-1.);s+=a*n*n;p=M3*p*2.1;a*=.5;}return s;}
+vec2 cell(vec3 x){vec3 p=floor(x),f=fract(x);vec2 r=vec2(8.);
+ for(int k=-1;k<=1;k++)for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec3 b=vec3(i,j,k);vec3 q=b-f+h3(p+b);float d=dot(q,q);if(d<r.x)r=vec2(d,r.x);else if(d<r.y)r.y=d;}
+ return sqrt(r);}
+vec3 env(vec3 d){
+ vec3 c=mix(vec3(.004,.006,.02),vec3(.07,.1,.24),smoothstep(-.7,1.,d.y));
+ c+=vec3(1.,.97,.92)*(pow(max(dot(d,KEY),0.),60.)*9.+smoothstep(.80,.86,dot(d,KEY))*.8);
+ c+=vec3(.35,.5,1.)*smoothstep(.09,.0,abs(d.y+.18-.25*d.x))*smoothstep(.1,.7,d.x)*1.5;
+ c+=vec3(.6,.35,1.)*pow(max(dot(d,normalize(vec3(.8,.1,-.6))),0.),14.)*1.2;
+ return c;}
+`;
+const VERT=`
+varying vec3 vO,vN,vW,vNo;varying vec2 vU;
+void main(){vO=position;vNo=normal;vU=uv;vec4 p=vec4(position,1.);vec3 n=normal;
+#ifdef USE_INSTANCING
+ p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+ vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const VARY=`varying vec3 vO,vN,vW,vNo;varying vec2 vU;uniform vec3 uC,uC2;
+vec3 toW(vec3 n){return normalize(mat3(modelMatrix)*n);}
+// key light, back light from the core, specular
+vec3 lit(vec3 alb,vec3 N,vec3 V,float gloss,float spec){
+ vec3 B=normalize(-vW);float k=max(dot(N,KEY),0.),b=max(dot(N,B),0.);
+ vec3 c=alb*(k*vec3(1.75,1.68,1.58)+b*vec3(.4,.45,1.)+vec3(.035,.045,.09));
+ c+=spec*vec3(1.)*(pow(max(dot(N,normalize(KEY+V)),0.),gloss)*k*2.+pow(max(dot(N,normalize(B+V)),0.),gloss*.6)*b);
+ return c;}
+`;
+const BUMP=`vec3 bump(vec3 p,vec3 n,float e,float a){float h=H(p);vec3 g=vec3(H(p+vec3(e,0,0))-h,H(p+vec3(0,e,0))-h,H(p+vec3(0,0,e))-h)/e;g-=n*dot(g,n);return normalize(n-a*g);}`;
+
+const FS={
+// ผลึก: Ethereum, แกน Polygon
+crystal:`varying vec3 vB;varying vec2 vK;
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;
+ vec3 scr=vec3(ns(vO*24.),ns(vO*24.+7.),ns(vO*24.+13.))-.5;N=normalize(N+scr*.05);
+ float f=.05+.95*pow(1.-max(dot(N,V),0.),4.);
+ vec3 refl=env(reflect(-V,N));
+ vec3 rr=vec3(env(refract(-V,N,1./1.38)).r,env(refract(-V,N,1./1.44)).g,env(refract(-V,N,1./1.52)).b);
+ vec3 q=vO+refract(-V,N,.69)*.22;
+ float vein=pow(ridge(q*3.2+vK.y*9.),3.),milk=fbm(q*5.+vK.y*3.);
+ vec3 body=mix(uC*uC*.10,uC*.55,smoothstep(.3,.8,milk))*(.18+max(dot(N,KEY),0.)*2.3);
+ body+=uC*vein*.8+rr*uC*.75;
+ body+=uC*pow(1.-vK.x,2.5)*(.55+.15*sin(uT*1.3+vK.y*6.));
+ float e=min(vB.x,min(vB.y,vB.z)),w=fwidth(e);float edge=1.-smoothstep(w*.4,w*1.6+.008,e);
+ vec3 c=mix(body,refl*1.1,f)+uC2*edge*.16+uC*smoothstep(.7,1.,vK.x)*.35;
+ gl_FragColor=vec4(c,1.);}`,
+// เปลือกดาว Tron ที่แตกเป็นแผ่น
+shell:`varying vec2 vK;
+float H(vec3 p){return ridge(p*3.)*.8+fbm(p*14.)*.25;}
+${BUMP}
+void main(){vec3 V=normalize(cameraPosition-vW);float wall=vK.x;vec3 no=normalize(vNo);
+ vec3 n=toW(bump(vO,no,.004,mix(.13,.06,step(.02,wall))));
+ float h=H(vO);vec2 c=cell(vO*3.4+fbm(vO*5.)*.7);float crack=1.-smoothstep(.0,.075,c.y-c.x);
+ vec2 c2=cell(vO*9.);crack+=.45*(1.-smoothstep(0.,.07,c2.y-c2.x))*smoothstep(.45,.65,fbm(vO*2.5+4.));
+ vec3 alb=mix(vec3(.025,.006,.008),uC*.62,smoothstep(.3,.85,h));alb*=.55+.8*fbm(vO*22.);
+ vec3 col=lit(alb,n,V,26.,.22);
+ vec3 hot=mix(vec3(2.6,.04,.05),vec3(5.,1.1,.35),smoothstep(.3,.9,fbm(vO*6.+vec3(0.,uT*.12,0.))));
+ col+=hot*crack*(.55+.45*sin(uT*.9+vK.y*20.))*(1.-smoothstep(0.,.1,wall));
+ float strata=.6+.4*sin(wall*17.+fbm(vO*9.)*7.);
+ col=mix(col,col*.5+hot*(.12+1.5*pow(wall,1.8))*strata,smoothstep(.0,.06,wall));
+ col+=uC*pow(1.-max(dot(n,V),0.),4.)*.5;
+ gl_FragColor=vec4(col,1.);}`,
+magma:`void main(){vec3 V=normalize(cameraPosition-vW);
+ vec3 q=vO*3.+vec3(0.,uT*.06,0.);float w=fbm(q),n=ridge(q*1.4+w*2.2);
+ vec3 c=mix(vec3(.5,.0,.01),vec3(5.5,.55,.16),smoothstep(.25,.75,n));c+=vec3(7.,2.6,1.)*smoothstep(.7,.95,n);
+ gl_FragColor=vec4(c*(.6+.6*max(dot(vN,V),0.)),1.);}`,
+// ดาวก๊าซ Solana
+gas:`uniform float uRing;
+void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW),N=normalize(vN);
+ vec3 sd=normalize(vec3(.55,-.32,.78));float sdst=length((p-sd)*vec3(1.,1.7,1.));float a=3.4*exp(-sdst*sdst*22.);
+ vec3 q=p*cos(a)+cross(sd,p)*sin(a)+sd*dot(sd,p)*(1.-cos(a));
+ float jet=sin(q.y*21.)*.06;vec3 s=vec3(q.x,q.y,q.z);float an=uT*.02*sin(q.y*9.);s.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*s.xz;
+ float w=fbm(s*vec3(2.6,7.,2.6)+jet*8.);float w2=fbm(s*vec3(4.,15.,4.)+w*2.6);float w3=fbm(s*vec3(11.,34.,11.)+w2*3.);
+ float b=q.y*9.+w2*2.1+w*1.1;float band=.5+.5*sin(b*1.7),band2=.5+.5*sin(b*4.3+1.);
+ vec3 c=mix(uC*.22,uC*1.05,smoothstep(.1,.8,band));
+ c=mix(c,uC2*.85,smoothstep(.62,.95,band2)*smoothstep(.25,.75,w)*.9);
+ c=mix(c,vec3(.80,.66,1.),smoothstep(.58,.8,w3)*.35);c*=.25+1.35*w3;
+ float eye=exp(-sdst*sdst*70.);c=mix(c,uC2*1.5,eye*.85);
+ vec3 Lo=normalize(KEY*mat3(modelMatrix));float tt=-vO.y/Lo.y;vec3 hit=vO+Lo*tt;float rr=length(hit.xz);
+ float sh=(tt>0.&&rr>1.35&&rr<2.35)?uRing*(.35+.4*ns(vec3(rr*24.,1.,2.))):0.;
+ vec3 col=lit(c,N,V,12.,.05)*(1.-sh*.85);
+ float f=pow(1.-max(dot(N,V),0.),3.);col+=mix(uC,uC2,.45+.45*p.y)*f*(.25+1.6*max(dot(N,KEY)+.25,0.));
+ float au=smoothstep(.80,.93,abs(p.y))*(1.-smoothstep(.93,.985,abs(p.y)));
+ col+=uC2*au*pow(ns(vec3(atan(p.z,p.x)*5.,uT*.5,p.y*8.)),2.)*3.;
+ gl_FragColor=vec4(col,1.);}`,
+ring:`void main(){float r=length(vO.xz),x=(r-1.35)/1.0;if(x<0.||x>1.)discard;
+ float d=.35+.65*ns(vec3(r*22.,0.,0.));d*=.45+.75*ns(vec3(r*95.,3.,0.));d*=.7+.5*ns(vec3(r*280.,8.,0.));
+ d*=1.-.94*smoothstep(.028,.012,abs(x-.62));d*=1.-.8*smoothstep(.02,.006,abs(x-.29));d*=smoothstep(0.,.05,x)*smoothstep(1.,.95,x);
+ float an=atan(vO.z,vO.x);d*=.86+.28*ns(vec3(r*60.,an*14.,1.));
+ vec3 c=mix(mix(uC*1.1,vec3(.62,.48,1.),ns(vec3(r*13.,5.,1.))*.55),uC2,smoothstep(.55,.95,x)*.8);
+ vec3 Lo=normalize(KEY*mat3(modelMatrix));float b=dot(vO,Lo);float s=length(vO-Lo*b);float sh=b<0.?smoothstep(.93,1.03,s):1.;
+ vec3 V=normalize(cameraPosition-vW);float fw=pow(max(dot(-V,normalize(-vW)),0.),4.);
+ gl_FragColor=vec4(c*(.72*sh+.03+fw*.8),clamp(d*1.15,0.,.96));}`,
+// ดวงอาทิตย์ BSC
+star:`void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW);float mu=max(dot(normalize(vN),V),0.);
+ vec3 q=p*3.2+vec3(uT*.03,-uT*.02,0.);float w=fbm(q+fbm(q*1.7+uT*.04)*1.8);float fil=pow(ridge(p*4.6+w*1.5+uT*.02),2.);
+ vec2 g=cell(p*17.+w*2.+uT*.05);float gr=smoothstep(.0,.35,g.y-g.x);float spot=smoothstep(.66,.74,fbm(p*2.3+11.));
+ vec3 c=mix(vec3(.30,.045,.0),uC*1.15,smoothstep(.28,.72,w)*.8+gr*.22);c+=vec3(3.2,1.7,.3)*pow(fil,2.2)*1.3;
+ c*=mix(1.,.16,spot);c*=.38+.8*pow(mu,.55);c+=vec3(1.3,.5,.03)*pow(1.-mu,3.);
+ gl_FragColor=vec4(c,1.);}`,
+corona:`void main(){vec2 u=vU*2.-1.;float r=length(u)*3.3,a=atan(u.y,u.x);if(r>3.3)discard;
+ vec3 d=vec3(cos(a),sin(a),0.);float n=fbm(vec3(d.xy*3.2,r*.55-uT*.13));float n2=fbm(vec3(d.xy*9.,r*.9-uT*.2+5.));
+ float x=max(r-.96,0.);float g=exp(-x*3.1)*1.0+exp(-x*(1.6+3.2*n))*pow(n2,1.7)*2.2;
+ g*=smoothstep(3.3,1.4,r);
+ gl_FragColor=vec4(mix(vec3(1.,.42,.03),uC,exp(-x*2.))*g*.8,1.);}`,
+prom:`void main(){float s=sin(vU.x*3.14159265);float n=ridge(vec3(vO.xy*6.,uT*.25+vO.z*6.));vec3 V=normalize(cameraPosition-vW);
+ float e=pow(max(dot(normalize(vN),V),0.),1.3);gl_FragColor=vec4(vec3(4.2,1.35,.12)*n*e*(.45+.55*s),1.);}`,
+// ดาวมหาสมุทร Base
+ocean:`float H(vec3 p){return fbm(p*7.+vec3(uT*.012));}
+${BUMP}
+void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW);vec3 q=p*2.2;float w=fbm(q+vec3(uT*.01,0.,0.));
+ float cl=fbm(p*vec3(3.,5.,3.)+w*2.4);cl=smoothstep(.47,.72,cl);float land=smoothstep(.57,.60,fbm(p*2.6+20.)+.12*fbm(p*14.));
+ vec3 n=toW(bump(p,p,.006,mix(.02,.12,max(cl,land))));
+ vec3 alb=mix(uC*vec3(.35,.6,.62),uC*vec3(1.,2.6,1.15)+vec3(0.,.03,.0),smoothstep(.40,.6,fbm(p*2.6+20.)));
+ alb=mix(alb,vec3(.035,.06,.13),land);alb=mix(alb,vec3(.55,.63,.78),cl*.9);
+ vec3 c=lit(alb,n,V,90.,(1.-cl)*(1.-land)*1.3);float day=smoothstep(-.05,.25,dot(n,KEY));
+ c+=land*(1.-cl)*vec3(.35,.75,2.6)*pow(ns(p*60.),7.)*9.*(1.1-day);
+ float f=pow(1.-max(dot(normalize(vN),V),0.),3.2);c+=vec3(.06,.36,1.5)*f*(.35+1.5*max(dot(normalize(vN),KEY)+.3,0.));
+ gl_FragColor=vec4(c,1.);}`,
+station:`void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;
+ float ib=step(length(vO),.9);vec2 g=mix(vec2(atan(vO.z,vO.x)*46.,vO.y*34.),vec2((vO.x+vO.z)*7.,vO.y*7.),ib);vec2 id=floor(g),f=fract(g);float pr=h1(vec3(id,length(vO.xz)>1.2?1.:2.));
+ float seam=step(.08,f.x)*step(.1,f.y);vec3 alb=mix(vec3(.07,.09,.14),vec3(.22,.26,.35),pr)*(.45+.55*seam);
+ vec3 c=lit(alb,N,V,50.,.7)+env(reflect(-V,N))*.35;
+ float win=step(.55,pr)*step(.25,f.x)*step(f.x,.8)*step(.3,f.y)*step(f.y,.72);
+ win*=1.-smoothstep(.35,1.,max(fwidth(vO.y)*34.,fwidth(vO.x)*30.));c+=win*mix(vec3(.12,.45,3.),vec3(2.6,2.3,1.8),step(.9,pr))*1.25;
+ gl_FragColor=vec4(c,1.);}`,
+// นิวเคลียสดาวหาง Arbitrum
+ice:`float H(vec3 p){return ridge(p*3.4)*.7+fbm(p*15.)*.35;}
+${BUMP}
+void main(){vec3 V=normalize(cameraPosition-vW);vec3 n=toW(bump(vO,normalize(vNo),.004,.16));float h=H(vO);
+ float ic=smoothstep(.46,.66,fbm(vO*3.1+3.)+.25*(h-.5));vec3 alb=mix(uC2*(.5+.9*fbm(vO*18.)),vec3(.20,.48,.72),ic);
+ vec3 c=lit(alb,n,V,60.,ic*.6+.05);vec2 g=cell(vO*4.2+fbm(vO*6.)*.6);float cr=1.-smoothstep(0.,.07,g.y-g.x);
+ c+=uC*cr*(2.2+.8*sin(uT+vO.x*5.))*2.;c+=uC*pow(1.-max(dot(n,V),0.),3.)*.9;
+ gl_FragColor=vec4(c,1.);}`,
+// เปลือกหิน Polygon และเศษหิน
+// ดาวโดนัท Robinhood Chain
+torus:`float H(vec3 p){return ridge(p*3.6)*.55+fbm(p*16.)*.35;}
+${BUMP}
+void main(){vec3 V=normalize(cameraPosition-vW),no=normalize(vNo);vec2 u=vU*vec2(84.,30.);vec2 id=floor(u),f=fract(u);
+ float dis=smoothstep(.38,.62,fbm(vO*3.2+5.));float r=h1(vec3(id,1.)),r2=h1(vec3(floor(u/vec2(6.,5.)),2.));
+ vec3 n=toW(bump(vO,no,.004,mix(.13,.03,dis)));
+ float bl=step(.10,f.x)*step(f.x,.9)*step(.12,f.y)*step(f.y,.88);float ht=r*bl*dis;
+ vec3 alb=mix(vec3(.030,.036,.034)*(.5+1.3*H(vO)),mix(vec3(.02),vec3(.17,.19,.17),ht),dis);
+ vec3 c=lit(alb,n,V,40.,.35+.5*dis);
+ vec2 g=abs(fract(vU*vec2(14.,6.))-.5);float w=max(fwidth(vU.x)*14.,fwidth(vU.y)*6.);float road=smoothstep(.485-w,.5,max(g.x,g.y));
+ c+=uC*road*(.9+1.6*pow(.5+.5*sin(vU.x*80.-uT*2.2+vU.y*20.),8.))*1.1;
+ float far=1.-smoothstep(.35,1.1,max(fwidth(u.x),fwidth(u.y)));c+=dis*bl*step(.66,r)*mix(uC*1.5,vec3(1.8,1.9,1.5),step(.93,r))*far*(.4+.6*r2);c+=uC*dis*.10*(1.-far);
+ c+=uC*pow(ridge(vO*4.4+2.),8.)*2.6*(1.-dis);c+=uC*pow(1.-max(dot(n,V),0.),4.)*.55;
+ vec3 q=vec3(vO.xy,0.);c+=uC*max(dot(no,-normalize(q)),0.)*.22;
+ gl_FragColor=vec4(c,1.);}`,
+rock:`float H(vec3 p){return ridge(p*4.)*.6+fbm(p*17.)*.4;}
+${BUMP}
+void main(){vec3 V=normalize(cameraPosition-vW);vec3 N=normalize(vN);
+ vec3 bn=bump(vO,normalize(vNo),.005,.14);N=normalize(N+toW(bn)-toW(normalize(vNo)));
+ float h=H(vO);vec3 alb=mix(uC2,uC*.62,smoothstep(.35,.75,h))*(.5+.9*fbm(vO*26.));
+ vec3 c=lit(alb,N,V,24.,.3);c+=uC*pow(ridge(vO*5.5+9.),7.)*3.2;c+=uC*pow(1.-max(dot(N,V),0.),4.)*.6;
+ gl_FragColor=vec4(c,1.);}`,
+air:`uniform float uP;void main(){vec3 V=normalize(cameraPosition-vW);float d=max(-dot(normalize(vN),V),0.);
+ float l=.25+1.1*max(dot(-normalize(vN)*-1.,KEY)+.35,0.);gl_FragColor=vec4(uC*pow(d,uP)*l*2.4,1.);}`,
+glow:`uniform float uI;void main(){float r=length(vU*2.-1.);float g=pow(max(1.-r,0.),2.6);gl_FragColor=vec4(uC*g*uI,1.);}`
+};
+// ของเหลว Hyperliquid: raymarch
+const LIQ_V=`varying vec3 vP,vRo;varying mat4 vMVP;void main(){vP=position;vRo=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const LIQ_F=`varying vec3 vP,vRo;uniform vec3 uC,uC2;uniform mat4 modelMatrix;uniform mat4 projectionMatrix;
+float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*h*k/6.;}
+float map(vec3 p){float t=uT*.45;float d=length(p*vec3(1.,1.08,1.))-.70;
+ d=sm(d,length(p-vec3(cos(t)*.92,sin(t*1.3)*.35,sin(t)*.92))-.25,.55);
+ d=sm(d,length(p-vec3(cos(t*.7+2.)*.72,.72+.16*sin(t*1.1),sin(t*.7+2.)*.4))-.20,.5);
+ d=sm(d,length(p-vec3(cos(-t*.8+4.)*.88,-.52+.2*sin(t),sin(-t*.8+4.)*.85))-.23,.55);
+ d=sm(d,length(p-vec3(cos(t*.5+5.)*1.12,.25*sin(t*.9+1.),sin(t*.5+5.)*1.05))-.13,.34);
+ d=sm(d,length(p-vec3(.2*sin(t),-1.08-.1*sin(t*1.7),.2*cos(t)))-.12,.36);
+ return d+.022*sin(p.x*7.+uT*1.1)*sin(p.y*8.-uT*.9)*sin(p.z*7.+uT*.7);}
+void main(){vec3 ro=vRo,rd=normalize(vP-vRo);float b=dot(ro,rd),c=dot(ro,ro)-2.2;float q=b*b-c;if(q<0.)discard;
+ float t=max(-b-sqrt(q),0.),tm=-b+sqrt(q),md=9.,mt=t;bool hit=false;
+ for(int i=0;i<72;i++){float d=map(ro+rd*t);if(d<md){md=d;mt=t;}if(d<.0009){hit=true;break;}t+=d*.85;if(t>tm)break;}
+ float px=t*.0011;float al=1.;if(!hit){al=1.-smoothstep(0.,px*1.5,md);t=mt;if(al<.02)discard;}
+ vec3 p=ro+rd*t;vec2 e=vec2(.0025,0.);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+ mat3 m=mat3(modelMatrix);vec3 N=normalize(m*n),R=normalize(m*rd);float f=.06+.94*pow(1.-max(dot(N,-R),0.),4.);
+ vec3 rf=refract(rd,n,.75);float th=0.;for(int i=1;i<7;i++)th+=max(-map(p+rf*float(i)*.13),0.);
+ vec3 body=mix(uC*uC*.55,uC2*.16,1.-exp(-th*3.2));body*=.35+1.1*max(dot(N,KEY)*.6+.4,0.);
+ vec3 r2=normalize(m*rf);body+=vec3(env(refract(R,N,.77)).r,env(r2).g,env(refract(R,N,.72)).b)*uC*.55;
+ float ca=pow(ridge(p*2.6+rf*.5+uT*.08),5.);body+=uC*ca*2.2;
+ vec3 col=mix(body,env(reflect(R,N))*2.4+uC*.35,f);col+=uC*pow(1.-max(dot(N,-R),0.),3.)*.35;
+ vec4 cp=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);gl_FragDepthEXT=(cp.z/cp.w)*.5+.5;
+ gl_FragColor=vec4(col,al);}`;
+// หลุมดำกลางระบบ พร้อมแสงโค้งและจานพลังงาน
+const SKYF=`uniform sampler2D uSky;vec3 sky(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/PI+.5)).rgb;}`;
+const HOLE_F=`varying vec3 vW;${SKYF}
+void main(){float rs=.36;vec3 v=normalize(vW-cameraPosition),p=cameraPosition;float b=dot(p,v),q=b*b-dot(p,p)+9.;if(q<0.)discard;
+ float imp=length(cross(p,v));p+=v*max(-b-sqrt(q),0.);p+=v*h1(vec3(gl_FragCoord.xy,1.))*.04;
+ float h2=dot(cross(p,v),cross(p,v));vec3 col=vec3(0.);float a=0.;bool cap=false;
+ for(int i=0;i<140;i++){float r=length(p);if(r<rs){cap=true;break;}if(r>3.02&&dot(p,v)>0.)break;
+  float dt=clamp(r*.07,.012,.2);v+=-1.5*rs*h2*p/pow(r,5.)*dt;vec3 n=p+v*dt;
+  if(p.y*n.y<0.){vec3 k=mix(p,n,p.y/(p.y-n.y));float d=length(k.xz);
+   if(d>rs*2.35&&d<rs*6.2){float x=(d-rs*2.35)/(rs*3.85);float an=uT*.35;vec2 u=mat2(cos(an),-sin(an),sin(an),cos(an))*k.xz/d;
+    float g=fbm(vec3(u*2.4,d*7.))*.75+.55*ns(vec3(u*5.,d*46.));g=pow(g,2.2)*2.1;
+    float dop=pow(1.+.55*dot(normalize(vec3(-k.z,0.,k.x)),normalize(v)),3.);
+    vec3 c=mix(vec3(1.5,1.25,1.75),vec3(.24,.13,.85),smoothstep(0.,.4,x))*g*dop*pow(1.-x,1.4)*smoothstep(0.,.06,x);
+    float o=clamp(g*1.2,0.,1.)*pow(1.-x,.8)*.92;col+=(1.-a)*c*.8;a+=(1.-a)*o;}}
+  p=n;}
+ float k=cap?1.:smoothstep(2.7,1.3,imp);vec3 bg=cap?vec3(0.):sky(normalize(v))*k;
+ gl_FragColor=vec4(col+(1.-a)*bg,a+(1.-a)*k);}`;
+const SKYBAKE=`varying vec2 vU;void main(){float a=(vU.x-.5)*6.2831853,b=(vU.y-.5)*PI;vec3 d=vec3(cos(b)*cos(a),sin(b),cos(b)*sin(a));
+ vec3 q=d*2.1;float w=fbm(q+3.),w2=fbm(q*1.5+w*2.6);float n=fbm(q*1.2+w2*2.4),du=ridge(d*3.1+w*1.8);
+ vec3 c=vec3(.0025,.0035,.010);c+=vec3(.045,.022,.15)*pow(smoothstep(.36,.85,n),1.6)*1.5;c+=vec3(.0,.085,.115)*pow(smoothstep(.45,.85,w2),2.)*1.3;
+ c+=vec3(.20,.045,.10)*pow(smoothstep(.55,.88,n*w2*1.9),2.)*.8;c*=1.-.72*smoothstep(.35,.7,du);gl_FragColor=vec4(c,1.);}`;
+// กระแสเงิน
+const CURVE=`uniform vec3 uA,uB;vec3 C(float f){vec3 p=mix(uA,uB,f);p.y+=sin(f*3.14159265)*.42;vec3 s=normalize(vec3(-(uB-uA).z,0.,(uB-uA).x));return p+s*sin(f*3.14159265)*.35;}`;
+const BEAM_V=`${CURVE}uniform float uW;varying vec2 vF;void main(){float f=position.x;vF=vec2(f,position.y);vec3 w=(modelMatrix*vec4(C(f),1.)).xyz;vec3 t=mat3(modelMatrix)*(C(f+.01)-C(f-.01));
+ vec3 s=normalize(cross(t,cameraPosition-w));w+=s*position.y*uW*(1.+.7*f);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+const BEAM_F=`varying vec2 vF;uniform vec3 uC,uM;uniform float uK,uPh,uWv;void main(){float f=vF.x,v=vF.y,g=0.;float t=uPh;
+ for(int i=0;i<4;i++){float j=float(i);float y=.34*sin(f*(7.+j*2.)-t*(1.1+j*.3)+j*1.9)*sin(f*3.14159265);float d=(v-y)*(17.-uK*6.);g+=exp(-d*d)*(.55+.9*ns(vec3(f*13.-t*3.,j*7.,1.)));}
+ float st=pow(ns(vec3(f*9.-t*2.6,v*13.,3.)),3.)*exp(-v*v*7.)*2.;float hz=exp(-v*v*6.)*.22;
+ float e=smoothstep(0.,.08,f)*smoothstep(1.,.96,f)*smoothstep(1.,.6,abs(v));vec3 c=uC*(g*.75+st+hz)*.9+vec3(1.)*min(g*g,3.)*.05*uK;
+ gl_FragColor=vec4(c*e*(.08+.6*uK*uK+.2*uK)*(1.+3.*exp(-pow(abs(f-uWv)*11.,2.)))*uM.x,1.);}`;
+// อนุภาคชุดเดียวแปลงร่างได้ 3 แบบ: สายเงิน / พายุเทรด / เกราะเงินฝาก
+const PART_V=`${CURVE}uniform float uK,uPh,uPx,uWv,uR;uniform vec3 uM,uQ;attribute vec4 aS;varying float vA,vH;
+mat2 rt(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+void main(){vec3 p=vec3(0.);float A=0.;vH=pow(aS.z*aS.y,3.);float lot=fract(aS.w*4.+aS.z*7.);
+ if(uM.x>.002){float f=fract(aS.x+uPh*.062*(.55+.9*aS.y));
+  float st=floor(aS.w*4.),env=sqrt(max(sin(f*3.14159265),0.)),wv=exp(-pow(abs(f-uWv)*11.,2.));
+  float a=st*1.5708+f*8.-uPh*.35,R=(.07+.17*uK)*(.35+env)*(1.+.5*f),j=(.03+.10*uK)*pow(aS.z,2.5)*(.5+env)*(1.+wv*2.5),b=fract(aS.w*37.7)*6.2832+f*5.;
+  if(aS.y>.8){R*=.25;}
+  vec3 t=normalize(uB-uA),s=normalize(vec3(-t.z,0.,t.x)),u=cross(t,s);
+  p+=uM.x*(C(f)+(s*cos(a)+u*sin(a))*R*(1.+wv*.7)+(s*cos(b)+u*sin(b))*j);
+  A+=uM.x*smoothstep(0.,.05,f)*smoothstep(1.,.95,f)*step(lot,.08+.92*uK)*(1.+3.5*wv);}
+ if(uM.y>.002){float band=floor(aS.w*3.),rr=1.22+(.35+.75*uK)*pow(aS.z,1.4);float a=aS.x*6.2832+uPh*.55*pow(1.22/rr,1.5);
+  a+=.24*sin(a*3.+rr*11.);vec3 q=vec3(cos(a)*rr,(fract(aS.y*13.)-.5)*.12*rr,sin(a)*rr);
+  q.xy=rt(band<1.?.2:band<2.?-.28:.6)*q.xy;q.yz=rt(band<1.?-.26:band<2.?.3:-.12)*q.yz;
+  p+=uM.y*(uQ+q*uR);A+=uM.y*step(lot,.06+.94*uK)*1.25;}
+ if(uM.z>.002){float z=aS.y*2.-1.,a=aS.x*6.2832+uPh*.05,k=sqrt(max(1.-z*z,0.));float lift=fract(aS.w*9.+uPh*.05);
+  vec3 q=vec3(cos(a)*k,z,sin(a)*k)*mix(1.08,1.6,sqrt(lift));p+=uM.z*(uQ+q*uR);A+=uM.z*step(lot,.05+.75*uK)*smoothstep(0.,.2,lift)*smoothstep(1.,.75,lift)*.9;}
+ vA=A;vec4 m=viewMatrix*modelMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.011+.05*vH)*uPx/-m.z,1.2,uPx*.011);}`;
+// จานพายุรอบดาว (โหมดเทรด) และเกราะหกเหลี่ยม (โหมด DeFi)
+const STORM_F=`varying vec3 vO,vW;uniform vec3 uC;uniform float uI,uK,uPh;void main(){float r=length(vO.xz),x=(r-1.15)/1.25;if(x<0.||x>1.)discard;float a=atan(vO.z,vO.x);
+ float sp=a+log(r)*5.-uPh*.35;vec3 q=vec3(cos(sp),sin(sp),0.);float n=fbm(q*2.2+vec3(0.,0.,r*3.)),n2=ridge(q*3.4+vec3(0.,0.,r*5.+uPh*.05));
+ float arm=pow(.5+.5*cos(sp*3.+n*4.),2.);float g=(arm*.7+.2)*pow(n,1.5)*1.6+pow(n2,4.)*1.1;g*=smoothstep(0.,.10,x)*pow(1.-x,1.5+2.2*(1.-uK));
+ gl_FragColor=vec4(uC*g*uI*(.15+.95*uK),1.);}`;
+const SHIELD_V=`attribute vec3 aB;varying vec3 vB,vO,vW,vN;void main(){vB=aB;vO=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normalize(position));gl_Position=projectionMatrix*viewMatrix*w;}`;
+const SHIELD_F=`varying vec3 vB,vO,vW,vN;uniform vec3 uC;uniform float uI,uK;void main(){float a=max(vB.x,max(vB.y,vB.z)),c=min(vB.x,min(vB.y,vB.z)),d=a-(1.-a-c),w=fwidth(d);
+ float ln=1.-smoothstep(w*.5,w*1.7+.015,d),soft=1.-smoothstep(0.,.35,d);vec3 V=normalize(cameraPosition-vW);float nv=abs(dot(vN,V)),f=pow(1.-nv,2.4);
+ float sweep=pow(.5+.5*sin(vO.y*5.+vO.x*2.-uT*1.1),6.),flick=.55+.45*ns(floor(vO*7.)+floor(uT*.5));
+ float g=ln*(.10+.55*f+.55*sweep*flick)+soft*(.02+.10*sweep)+f*.38;if(!gl_FrontFacing)g*=.35;gl_FragColor=vec4(uC*g*uI*(.2+1.15*uK),1.);}`;
+const PART_F=`uniform vec3 uC;uniform float uK;varying float vA,vH;void main(){float r=length(gl_PointCoord*2.-1.);float g=exp(-r*r*4.)-.018;if(g<0.||vA<=0.)discard;gl_FragColor=vec4((uC*1.5+vH*1.2+.06)*g*vA*(.24+.42*uK),1.);}`;
+const TAIL_V=`uniform float uL;varying vec2 vF;void main(){float f=position.x;vF=vec2(f,position.y);vec3 a=vec3(f*uL,0.,0.);vec3 w=(modelMatrix*vec4(a,1.)).xyz;vec3 t=mat3(modelMatrix)*vec3(1.,0.,0.);
+ vec3 s=normalize(cross(t,cameraPosition-w))*length(t);w+=s*position.y*(.75+f*1.5);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+const TAIL_F=`varying vec2 vF;uniform vec3 uC;void main(){float f=vF.x,v=vF.y;float n=fbm(vec3(f*3.-uT*.5,v*5.,2.)),s=pow(ns(vec3(f*2.2-uT*.7,v*17.,6.)),2.);
+ float g=exp(-v*v*7.)*(.35+n*.9)+s*exp(-v*v*3.5)*.75;g*=pow(1.-f,1.6)*smoothstep(0.,.03,f)*smoothstep(1.,.7,abs(v));gl_FragColor=vec4(mix(vec3(.75,.93,1.),uC,smoothstep(0.,.35,f+abs(v)*.4))*g*1.7,1.);}`;
+/* ---------- scene ---------- */
+function init3D(){
+  const T=THREE,box=$("stage"),R=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+  if(!R.capabilities.isWebGL2)throw new Error("WebGL2 required");
+  box.prepend(R.domElement);R.autoClear=false;
+  const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,300),sys=new T.Group();S.add(sys);
+  const KEY={value:new T.Vector3(-.52,.62,.587)},uT={value:0},uPx={value:800},lin=h=>new T.Color(h).convertSRGBToLinear();
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const V3=(x,y,z)=>new T.Vector3(x,y,z),rdir=()=>{const z=rnd()*2-1,a=rnd()*6.2832,r=Math.sqrt(1-z*z);return V3(r*Math.cos(a),z,r*Math.sin(a))};
+  const small=Math.min(innerWidth,innerHeight)<600;
+  const ADD={transparent:true,depthWrite:false,blending:T.AdditiveBlending};
+  const mat=(fs,c,c2,o={},u={},vs=VERT)=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:NOISE+VARY.replace("vec3 toW","uniform mat4 modelMatrix;vec3 toW")+fs,uniforms:{uT,KEY,uC:{value:lin(c)},uC2:{value:lin(c2||c)},...u},...o,extensions:{derivatives:true}});
+  const raw=(vs,fs,u={},o={})=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{uT,KEY,...u},...o,extensions:{fragDepth:true}});
+
+  /* sky */
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2)),QS=new T.Scene(),QC=new T.Camera();quad.frustumCulled=false;QS.add(quad);
+  const FSV="varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}";
+  const pass=(m,rt)=>{quad.material=m;R.setRenderTarget(rt);R.render(QS,QC)};
+  const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,generateMipmaps:false};
+  const skyRT=new T.WebGLRenderTarget(2048,1024,{...HF,wrapS:T.RepeatWrapping});
+  pass(raw(FSV,NOISE+SKYBAKE),skyRT);
+  const uSky={value:skyRT.texture};
+  const dome=new T.Mesh(new T.SphereGeometry(120,48,32),raw("varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",NOISE+SKYF+"varying vec3 vD;void main(){gl_FragColor=vec4(sky(normalize(vD)),1.);}",{uSky},{side:T.BackSide,depthWrite:false}));S.add(dome);
+  {const n=1500,p=[],a=[];for(let i=0;i<n;i++){const d=rdir().multiplyScalar(100);p.push(d.x,d.y,d.z);a.push(Math.pow(rnd(),7),rnd(),rnd())}
+   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("aS",new T.Float32BufferAttribute(a,3));
+   const m=new T.Points(g,raw("attribute vec3 aS;uniform float uT,uPx;varying vec3 vS;void main(){vS=aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(.0028+.011*aS.x)*uPx;}",
+    "varying vec3 vS;uniform float uT;void main(){vec2 u=gl_PointCoord*2.-1.;float r=length(u);float g=exp(-r*r*30.)*2.2+vS.x*(exp(-abs(u.x)*34.-abs(u.y)*3.)+exp(-abs(u.y)*34.-abs(u.x)*3.))*.9;g*=.8+.2*sin(uT*(1.+vS.z*2.)+vS.y*60.);if(r>1.)discard;gl_FragColor=vec4(mix(vec3(1.,.78,.55),vec3(.6,.78,1.),vS.y)*g*(.35+vS.x*2.),1.);}",{uPx},ADD));m.frustumCulled=false;S.add(m)}
+
+  /* black hole */
+  const hole=new T.Mesh(new T.PlaneGeometry(6.6,6.6),raw("varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",NOISE+HOLE_F,{uSky},{transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}));
+  hole.renderOrder=-1;S.add(hole);
+
+  /* geometry helpers */
+  const mkGeo=()=>({p:[],n:[],b:[],k:[]});
+  const tri=(o,a,b,c,ka,kb,kc,s,hide)=>{const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();[a,b,c].forEach(v=>{o.p.push(v.x,v.y,v.z);o.n.push(n.x,n.y,n.z)});
+    const h=hide?1:0;o.b.push(1+h,0,0,h,1,0,h,0,1);o.k.push(ka,s,kb,s,kc,s)};
+  function crystal(o,base,dir,w,len,s){
+    const x=V3(dir.y,dir.z,-dir.x).cross(dir).normalize(),y=dir.clone().cross(x),A=[],B=[],tw=rnd()*6,sq=.7+rnd()*.6;
+    for(let i=0;i<6;i++){const a=tw+i*Math.PI/3,r=w*(.85+rnd()*.3),q=x.clone().multiplyScalar(Math.cos(a)*r).addScaledVector(y,Math.sin(a)*r*sq);
+      A.push(base.clone().add(q).addScaledVector(dir,-len*.25));B.push(base.clone().addScaledVector(q,.82).addScaledVector(dir,len*(.66+rnd()*.14)))}
+    const tip=base.clone().addScaledVector(dir,len).addScaledVector(x,w*(rnd()-.5)*.7);
+    for(let i=0;i<6;i++){const j=(i+1)%6;tri(o,A[i],A[j],B[j],0,0,.75,s,0);o.b.splice(-9,9,1,0,0, 0,1+0,0, 0,0,1);
+      // ซ่อนเส้นทแยงของหน้าสี่เหลี่ยม
+      o.b.splice(-9,9,1,1,0, 0,2,0, 0,1,1);
+      tri(o,A[i],B[j],B[i],0,.75,.75,s,0);o.b.splice(-9,9,1,0,1, 0,1,1, 0,0,2);
+      tri(o,B[i],B[j],tip,.75,.75,1,s,0)}
+  }
+  const geoOf=o=>{const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(o.p,3));g.setAttribute("normal",new T.Float32BufferAttribute(o.n,3));g.setAttribute("aB",new T.Float32BufferAttribute(o.b,3));g.setAttribute("aK",new T.Float32BufferAttribute(o.k,2));return g};
+  const KV=VERT.replace("void main(){","attribute vec3 aB;attribute vec2 aK;varying vec3 vB;varying vec2 vK;void main(){vB=aB;vK=aK;").replace("vU=uv;","vU=vec2(0.);");
+  // value noise on CPU
+  const hh=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)},L=(a,b,t)=>a+(b-a)*t;
+  const nz=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let u=x-i,v=y-j,w=z-k;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
+    return L(L(L(hh(i,j,k),hh(i+1,j,k),u),L(hh(i,j+1,k),hh(i+1,j+1,k),u),v),L(L(hh(i,j,k+1),hh(i+1,j,k+1),u),L(hh(i,j+1,k+1),hh(i+1,j+1,k+1),u),v),w)};
+  const fb=(v,f,o=4)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*nz(v.x*f+9,v.y*f+5,v.z*f+2);f*=2.1;a*=.5}return s};
+  const each=(g,fn)=>{const p=g.attributes.position,v=V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
+  // smooth normals for displaced sphere: indexed lat-long sphere
+  const ball=new T.SphereGeometry(1,96,64),plane=new T.PlaneGeometry(1,1);
+  const rockGeo=each(new T.IcosahedronGeometry(1,1),v=>{v.multiplyScalar(.6+.8*fb(v,1.7))});
+  const rocks=(n,m,place)=>{const I=new T.InstancedMesh(rockGeo,m,n),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();for(let i=0;i<n;i++){const{p,s}=place(i);q.setFromEuler(e.set(rnd()*6,rnd()*6,rnd()*6));I.setMatrixAt(i,M.compose(p,q,V3(s,s*(.6+rnd()*.7),s)))}I.frustumCulled=false;return I};
+  const air=(c,k,p,pw)=>{const m=new T.Mesh(ball,mat(FS.air,c,null,{...ADD,side:T.BackSide},{uP:{value:pw}}));m.scale.setScalar(k);p.add(m);return m};
+  const billboards=[];
+  const glow=(c,size,I,p)=>{const m=new T.Mesh(plane,mat(FS.glow,c,null,ADD,{uI:{value:I}}));m.scale.setScalar(size);p.add(m);billboards.push(m);return m};
+
+  /* bodies: each returns an update function */
+  const BUILD={
+    "Ethereum"(g){
+      const o=mkGeo(),cl=Array.from({length:7},rdir),n=170;
+      const core=each(new T.IcosahedronGeometry(.74,2),v=>v.multiplyScalar(.86+.3*fb(v,2.4))).attributes.position;
+      for(let i=0;i<core.count;i+=3){const a=[0,1,2].map(j=>V3().fromBufferAttribute(core,i+j));tri(o,a[0],a[1],a[2],.25,.25,.25,i*.37)}
+      for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996,d=V3(Math.cos(a)*r,y,Math.sin(a)*r),k=Math.max(...cl.map(c=>c.dot(d))),big=Math.pow(Math.max(k,0),9);
+        const dir=d.clone().add(rdir().multiplyScalar(.28)).normalize();crystal(o,d.clone().multiplyScalar(.6),dir,.045+.09*rnd()*(.6+big),.22+.24*rnd()+.52*big,rnd()*10)}
+      const m=new T.Mesh(geoOf(o),mat(FS.crystal,"#627EEA","#c3d0ff",{side:T.DoubleSide},{},KV));g.add(m);glow("#627EEA",4.4,.34,g);
+      const bits=mkGeo();for(let i=0;i<46;i++){const a=rnd()*6.283,r=1.42+rnd()*.42;crystal(bits,V3(Math.cos(a)*r,(rnd()-.5)*.18,Math.sin(a)*r),rdir(),.012+.022*rnd(),.05+.13*rnd(),rnd()*9)}
+      const b=new T.Mesh(geoOf(bits),mat(FS.crystal,"#627EEA","#dfe6ff",{side:T.DoubleSide},{},KV));b.rotation.x=.3;g.add(b);
+      return t=>{m.rotation.y=t*.09;b.rotation.y=-t*.05}},
+    "Tron"(g){
+      const src=new T.IcosahedronGeometry(1,small?36:58).attributes.position,N=34,seeds=Array.from({length:N},rdir),burst=V3(.62,.38,.69).normalize();
+      const cells=seeds.map(()=>[]),key=v=>`${Math.round(v.x*2e3)},${Math.round(v.y*2e3)},${Math.round(v.z*2e3)}`;
+      for(let i=0;i<src.count;i+=3){const t=[0,1,2].map(j=>V3().fromBufferAttribute(src,i+j)),c=t[0].clone().add(t[1]).add(t[2]).normalize();
+        c.add(V3(fb(c,5)-.47,fb(c.clone().addScalar(3),5)-.47,fb(c.clone().addScalar(7),5)-.47).multiplyScalar(.5));let b=0,m=-9;seeds.forEach((s,k)=>{const d=s.dot(c);if(d>m){m=d;b=k}});cells[b].push(t)}
+      const P=[],Nn=[],K=[],D=[],disp=v=>v.clone().multiplyScalar(.95+.12*fb(v,3.2));
+      cells.forEach((ts,k)=>{const s=seeds[k],e=Math.pow(Math.max(s.dot(burst)*.5+.5,0),7),off=s.clone().multiplyScalar(.012+.62*e*(.6+rnd()*.7)).addScaledVector(rdir(),.09*e),sd=rnd();
+        const push=(v,n,w)=>{P.push(v.x,v.y,v.z);Nn.push(n.x,n.y,n.z);K.push(w,sd);D.push(off.x,off.y,off.z)};const E=new Map();
+        ts.forEach(t=>{const q=t.map(disp);q.forEach((v,j)=>push(v,t[j],0));[...q].reverse().forEach(v=>push(v.clone().multiplyScalar(.74),v.clone().normalize().negate(),1));
+          for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3],r=key(b)+"|"+key(a);if(E.has(r))E.delete(r);else E.set(key(a)+"|"+key(b),[q[j],q[(j+1)%3]])}});
+        E.forEach(([a,b])=>{const a2=a.clone().multiplyScalar(.74),b2=b.clone().multiplyScalar(.74),n=a2.clone().sub(a).cross(b.clone().sub(a)).normalize();
+          push(a,n,.03);push(a2,n,1);push(b,n,.03);push(b,n,.03);push(a2,n,1);push(b2,n,1)})});
+      const G=new T.BufferGeometry();[["position",P,3],["normal",Nn,3],["aK",K,2],["aD",D,3]].forEach(([n,a,c])=>G.setAttribute(n,new T.Float32BufferAttribute(a,c)));
+      const vs=VERT.replace("void main(){","attribute vec2 aK;attribute vec3 aD;varying vec2 vK;uniform float uT;void main(){vK=aK;").replace("vU=uv;","vU=vec2(0.);").replace("vec4(position,1.)","vec4(position+aD*(1.+.10*sin(uT*.5+aK.y*20.)),1.)");
+      const sh=new T.Mesh(G,mat(FS.shell,"#EF0027",null,{side:T.DoubleSide},{},vs)),mg=new T.Mesh(ball,mat(FS.magma,"#EF0027"));mg.scale.setScalar(.66);
+      const deb=rocks(90,mat(FS.rock,"#EF0027","#1c0508"),()=>{const d=burst.clone().add(rdir().multiplyScalar(.75)).normalize();return{p:d.multiplyScalar(1.15+Math.pow(rnd(),1.5)*.85),s:.012+.05*Math.pow(rnd(),3)}});
+      const spin=new T.Group();spin.add(sh,mg,deb);g.add(spin);glow("#ff1a1a",4.6,.42,g);
+      return(t,q)=>{spin.rotation.y=-.35+Math.sin(t*.07)*.45-q}},
+    "Solana"(g){
+      const tilt=new T.Group();tilt.rotation.set(.42,0,-.36);g.add(tilt);const b=new T.Mesh(ball,mat(FS.gas,"#9945FF","#14F195",{},{uRing:{value:1}}));b.scale.y=.93;tilt.add(b);
+      const rg=new T.RingGeometry(1.34,2.36,160,1);rg.rotateX(-Math.PI/2);tilt.add(new T.Mesh(rg,mat(FS.ring,"#9945FF","#14F195",{transparent:true,depthWrite:false,side:T.DoubleSide})));
+      air("#8a5cff",1.05,tilt,4).scale.y=.98;glow("#7a3cff",4.2,.24,g);return t=>{b.rotation.y=t*.12}},
+    "BSC"(g){
+      const b=new T.Mesh(ball,mat(FS.star,"#F3BA2F"));b.scale.setScalar(.92);g.add(b);const c=new T.Mesh(plane,mat(FS.corona,"#F3BA2F",null,ADD));c.scale.setScalar(6.07);g.add(c);billboards.push(c);
+      const pm=mat(FS.prom,"#F3BA2F",null,{...ADD,side:T.DoubleSide}),arcs=new T.Group();g.add(arcs);
+      for(let i=0;i<8;i++){const d=rdir();d.y*=.6;d.normalize();const s=V3(d.z,rnd()-.5,-d.x).normalize(),w=.13+rnd()*.17,h=.28+rnd()*.42;
+        const cv=new T.CatmullRomCurve3([d.clone().multiplyScalar(.9).addScaledVector(s,-w),d.clone().multiplyScalar(.92+h*.75).addScaledVector(s,-w*.95),d.clone().multiplyScalar(.92+h),d.clone().multiplyScalar(.92+h*.6).addScaledVector(s,w*1.1),d.clone().multiplyScalar(.9).addScaledVector(s,w)]);
+        arcs.add(new T.Mesh(new T.TubeGeometry(cv,48,.022+rnd()*.022,8),pm))}
+      return t=>{b.rotation.y=t*.05;arcs.rotation.y=t*.05}},
+    "Hyperliquid L1"(g){
+      const f=LIQ_F.replace("uniform mat4 projectionMatrix;","uniform mat4 projectionMatrix;");
+      const m=new T.Mesh(new T.BoxGeometry(3,3,3),raw(LIQ_V.replace("varying mat4 vMVP;",""),NOISE+f,{uC:{value:lin("#97FCE4")},uC2:{value:lin("#0b6f62")}},{transparent:true}));g.add(m);glow("#4fe8c8",4,.2,g);return()=>{}},
+    "Base"(g){
+      const b=new T.Mesh(ball,mat(FS.ocean,"#0052FF"));b.scale.setScalar(.8);g.add(b);air("#1f6bff",.87,g,3.2);glow("#0052FF",3.8,.34,g);
+      const st=new T.Group();st.rotation.set(.5,0,.28);g.add(st);const m=mat(FS.station,"#0052FF"),add=(x)=>{const q=new T.Mesh(x,m);st.add(q);return q};
+      const band=(r,h,w)=>{const s=new T.Shape();s.absarc(0,0,r+w,0,Math.PI*2);const k=new T.Path();k.absarc(0,0,r,0,Math.PI*2,true);s.holes.push(k);const x=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:72});x.rotateX(-Math.PI/2);x.translate(0,-h/2,0);return x};
+      add(band(1.26,.15,.045));add(band(1.4,.035,.03));
+      const bx=new T.BoxGeometry(1,1,1),I=new T.InstancedMesh(bx,m,84),M=new T.Matrix4(),q=new T.Quaternion();I.frustumCulled=false;
+      for(let i=0;i<84;i++){const a=i/84*6.2832,big=i%14===0;q.setFromAxisAngle(V3(0,1,0),-a);I.setMatrixAt(i,M.compose(V3(Math.cos(a)*(big?1.4:1.35),0,Math.sin(a)*(big?1.4:1.35)),q,big?V3(.34,.24,.13):V3(.13,.03+.09*rnd(),.03+.03*rnd())))}st.add(I);
+      return t=>{b.rotation.y=t*.06;st.rotation.y=t*.11}},
+    "Arbitrum"(g){
+      const G=each(new T.SphereGeometry(1,120,80),v=>{const x=v.x,n=.72+.5*fb(v,1.9)+.12*fb(v,6);v.multiplyScalar(n*(.62+.42*Math.pow(Math.abs(x+.12),1.3)));v.x*=1.18;});
+      const m=new T.Mesh(G,mat(FS.ice,"#12AAFF","#213147"));g.add(m);
+      const tg=new T.PlaneGeometry(1,2,40,1);tg.translate(.5,0,0);const tail=new T.Mesh(tg,raw(TAIL_V,NOISE+TAIL_F,{uC:{value:lin("#12AAFF")},uL:{value:6.2}},{...ADD,side:T.DoubleSide}));tail.frustumCulled=false;g.add(tail);
+      glow("#8fd6ff",3.6,.5,g);const deb=rocks(40,mat(FS.ice,"#12AAFF","#213147"),()=>({p:V3(.6+rnd()*2.6,(rnd()-.5)*.9,(rnd()-.5)*.9),s:.012+.04*Math.pow(rnd(),3)}));g.add(deb);
+      return t=>{m.rotation.set(t*.07,t*.11,.35);deb.rotation.x=t*.04}},
+    "Robinhood Chain"(g){
+      const tilt=new T.Group();tilt.rotation.set(-1.02,.32,0);g.add(tilt);const m=new T.Mesh(new T.TorusGeometry(.86,.37,72,200),mat(FS.torus,"#CCFF00"));tilt.add(m);
+      const core=new T.Mesh(ball,mat(FS.star,"#CCFF00"));core.scale.setScalar(.17);g.add(core);glow("#CCFF00",1.5,1.5,g);glow("#a8e000",4,.2,g);
+      const bits=rocks(60,mat(FS.rock,"#CCFF00","#141a10"),()=>{const a=rnd()*6.283,r=1.42+rnd()*.35;return{p:V3(Math.cos(a)*r,Math.sin(a)*r,(rnd()-.5)*.14),s:.01+.035*Math.pow(rnd(),3)}});tilt.add(bits);
+      return t=>{m.rotation.z=t*.09;bits.rotation.z=-t*.05}},
+    "Polygon"(g){
+      const cut=V3(.45,.42,.79).normalize(),spin=new T.Group();g.add(spin);
+      const G=each(new T.IcosahedronGeometry(1,7),v=>{const d=v.clone().normalize(),c=d.dot(cut),n=.76+.5*fb(d,1.6)+.1*fb(d,5);let r=n;if(c>.55){const rim=.55*n/c;r=Math.min(n,rim);const x=(c-.62)/.38;if(x>0)r=Math.min(r,.55*n-.62*Math.sqrt(x)*.9)}v.copy(d).multiplyScalar(Math.max(r,-.05))});
+      spin.add(new T.Mesh(G,mat(FS.rock,"#8247E5","#17102b",{side:T.DoubleSide})));
+      const o=mkGeo();for(let i=0;i<120;i++){const d=cut.clone().add(rdir().multiplyScalar(.75)).normalize(),a=Math.acos(Math.min(1,d.dot(cut)));if(a>.72)continue;const side=d.clone().addScaledVector(cut,-d.dot(cut)).normalize(),rr=a/.72;
+        const base=side.clone().multiplyScalar(rr*.56).addScaledVector(cut,-.02+.5*rr*rr);crystal(o,base,cut.clone().addScaledVector(side,-.55*rr).addScaledVector(rdir(),.22).normalize(),.035+.05*rnd(),.2+.36*rnd()*(1.2-rr),rnd()*9)}
+      spin.add(new T.Mesh(geoOf(o),mat(FS.crystal,"#8247E5","#d9c2ff",{side:T.DoubleSide},{},KV)));
+      const belt=rocks(110,mat(FS.rock,"#8247E5","#17102b"),()=>{const a=rnd()*6.283,r=1.4+rnd()*.5;return{p:V3(Math.cos(a)*r,(rnd()-.5)*.12,Math.sin(a)*r),s:.012+.055*Math.pow(rnd(),3)}});belt.rotation.set(.35,0,-.3);g.add(belt);glow("#8247E5",3.8,.3,g);
+      return(t,q)=>{spin.rotation.y=-.35+Math.sin(t*.08)*.5-q;belt.rotation.y=t*.08}}
+  };
+
+  /* placement: large and small bodies alternate */
+  const ORDER=["Ethereum","Arbitrum","Solana","Base","BSC","Polygon","Tron","Robinhood Chain","Hyperliquid L1"],RAD=[6.4,6.7,6.2,5.2,6.3,5.1,6.0,5.2,6.6];
+  const strip=new T.PlaneGeometry(1,2,64,1);strip.translate(.5,0,0);
+  const orbits=[],gm=new T.Vector3(1,0,0);const hexG=new T.IcosahedronGeometry(1,7),discG=new T.RingGeometry(1.15,2.4,128,1);discG.rotateX(-Math.PI/2);
+  hexG.setAttribute("aB",new T.Float32BufferAttribute(Array.from({length:hexG.attributes.position.count*3},(_,i)=>i%9%4===0?1:0),3));
+  let total=small?24000:50000;
+  const P=CHAINS.map((c,i)=>{
+    const o=ORDER.indexOf(c.n),a=o/9*6.2832+.97,pos=V3(Math.cos(a)*RAD[o],(o%2?.35:-.15),Math.sin(a)*RAD[o]),node=new T.Group();node.position.copy(pos);sys.add(node);
+    if(c.n==="Arbitrum")node.rotation.y=-a;
+    const upd=BUILD[c.n](node);
+    const ol=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:180},(_,k)=>V3(Math.cos(k/180*6.2832)*RAD[o],pos.y,Math.sin(k/180*6.2832)*RAD[o]))),raw("void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}","void main(){gl_FragColor=vec4(.025,.035,.08,1.);}",{},ADD));sys.add(ol);orbits.push(ol);
+    const u={uC:{value:new T.Color()},uK:{value:.03},uPh:{value:0},uWv:{value:-9},uM:{value:gm},uQ:{value:pos},uR:{value:1},uA:{value:pos.clone().setY(0).normalize().multiplyScalar(1.35)},uB:{value:pos.clone()},uW:{value:.3},uPx};
+    const beam=new T.Mesh(strip,raw(BEAM_V,NOISE+BEAM_F,u,{...ADD,side:T.DoubleSide}));beam.frustumCulled=false;beam.renderOrder=2;sys.add(beam);
+    const n=Math.floor(total/9),pg=new T.BufferGeometry();pg.setAttribute("position",new T.Float32BufferAttribute(new Float32Array(n*3),3));pg.setAttribute("aS",new T.Float32BufferAttribute(Array.from({length:n*4},rnd),4));
+    const pts=new T.Points(pg,raw(PART_V,PART_F,u,ADD));pts.frustumCulled=false;pts.renderOrder=3;sys.add(pts);
+    const fx={uI:{value:0},uK:u.uK,uPh:u.uPh},storm=new T.Mesh(discG,raw("varying vec3 vO,vW;void main(){vO=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",NOISE+STORM_F,{...fx,uC:{value:lin("#ffc23d")}},{...ADD,side:T.DoubleSide}));
+    if(c.n==="Solana")storm.rotation.set(1.05,0,.55);else storm.rotation.set(.26,0,-.2);node.add(storm);const shield=new T.Mesh(hexG,new T.ShaderMaterial({vertexShader:SHIELD_V,fragmentShader:NOISE+SHIELD_F,uniforms:{uT,KEY,uC:{value:lin("#5fb4ff")},...fx},...ADD,side:T.DoubleSide,extensions:{derivatives:true}}));shield.scale.setScalar(1.62);node.add(shield);storm.renderOrder=shield.renderOrder=4;
+    const tag=document.createElement("div");tag.className="tag";box.appendChild(tag);
+    return{pos,node,upd,u,tag,beam,pts,storm,shield,fx,s:0,to:0,sp:1,wave:9,r:.01,goal:1,sx:0,sy:0,sr:0};
+  });
+
+  /* HDR pipeline: MSAA scene, multi-scale bloom, ACES grade */
+  let W=1,H=1,ratio=Math.min(devicePixelRatio||1,2),main,mips=[];
+  const down=raw(FSV,"varying vec2 vU;uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec3 s=min(texture2D(t,vU+vec2(i,j)*px).rgb,vec3(24.));if(!(s.r>=0.))s=vec3(0.);c+=s*(2.-abs(float(i)))*(2.-abs(float(j)))/16.;}float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th*.55,th*1.6,l);gl_FragColor=vec4(c,1.);}",{t:{value:null},px:{value:new T.Vector2()},th:{value:0}},{depthTest:false,depthWrite:false});
+  const up=raw(FSV,"varying vec2 vU;uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=texture2D(t,vU+vec2(i,j)*px).rgb*(2.-abs(float(i)))*(2.-abs(float(j)))/16.;gl_FragColor=vec4(c*k,1.);}",{t:{value:null},px:{value:new T.Vector2()},k:{value:.8}},{...ADD,depthTest:false});
+  const grade=raw(FSV,`varying vec2 vU;uniform sampler2D t,b;uniform float uT,as;
+   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+   void main(){vec2 d=vU-.5;float r2=dot(d,d);vec2 o=d*r2*.006;vec3 c=vec3(texture2D(t,vU-o).r,texture2D(t,vU).g,texture2D(t,vU+o).b);
+   c+=texture2D(b,vU).rgb*.13;c*=1.-r2*.95;c=aces(c*.9);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.22);
+   c+=(fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{t:{value:null},b:{value:null},as:{value:1}},{depthTest:false,depthWrite:false});
+  function fit(){
+    W=box.clientWidth;H=box.clientHeight;R.setPixelRatio(ratio);R.setSize(W,H,false);const w=Math.round(W*ratio),h=Math.round(H*ratio);uPx.value=h;
+    if(main){main.dispose();mips.forEach(m=>m.dispose())}
+    main=new T.WebGLMultisampleRenderTarget(w,h,{...HF,depthBuffer:true});main.samples=4;
+    mips=[];for(let i=1;i<7;i++)mips.push(new T.WebGLRenderTarget(Math.max(2,w>>i),Math.max(2,h>>i),HF));
+    cam.aspect=W/H;cam.updateProjectionMatrix();
+  }
+  function compose(){
+    R.setRenderTarget(main);R.clear();R.render(S,cam);
+    let s=main;mips.forEach((m,i)=>{down.uniforms.t.value=s.texture;down.uniforms.px.value.set(1/s.width,1/s.height);down.uniforms.th.value=i?0:.9;pass(down,m);s=m});
+    for(let i=mips.length-1;i>0;i--){up.uniforms.t.value=mips[i].texture;up.uniforms.px.value.set(1/mips[i].width,1/mips[i].height);pass(up,mips[i-1])}
+    grade.uniforms.t.value=main.texture;grade.uniforms.b.value=mips[0].texture;pass(grade,null);
+  }
+
+  /* camera: overview or fly-in */
+  const cc=new T.Color(),gold=lin("#ffb52e"),sky2=lin("#58b0ff"),show={tags:true,fx:true},lead=$("lead"),lp=lead.children[0],lc=lead.children[1];let zs=1,zg=1,face=0,focus=-1,mix=0,spin=0,az=0,el=0,from=-1;const look=V3(),eye=V3(),tp=V3(),vv=V3();
+  const ease=x=>x*x*(3-2*x);
+  function setCam(){
+    const e=ease(mix),wide=Math.min(1,cam.aspect/1.75),elev=L(.80,.36,Math.min(1,Math.max(0,(cam.aspect-.7)/.8)))+(focus<0?el:0),dist=L(41,17.4,Math.max(0,(wide-.4)/.6));
+    eye.set(0,Math.sin(elev)*dist*zs,Math.cos(elev)*dist*zs);look.set(0,-.25,0);
+    const k=focus>=0?focus:from;KEY.value.set(-.52,.62,.587).applyAxisAngle(V3(0,1,0),k<0?0:face*e);
+    if(k>=0&&e>0){tp.copy(P[k].pos).applyMatrix4(sys.matrixWorld);const far=P[k].r*({"Solana":6.6,"BSC":6.4,"Arbitrum":6.4,"Tron":5.8}[CHAINS[k].n]||5.4)/Math.min(1,cam.aspect);
+      const A=az+face;vv.set(Math.sin(A)*Math.cos(.2+el),Math.sin(.2+el),Math.cos(A)*Math.cos(.2+el)).multiplyScalar(far*zs).add(tp);eye.lerp(vv,e);look.lerp(tp,e)}
+    const nar=W<=860;cam.setViewOffset(W,H,nar?0:e*Math.min(210,W*.15),nar?L(-H*.03,H*.17,e):0,W,H);cam.position.copy(eye);cam.lookAt(look);cam.updateMatrixWorld();
+  }
+  function frame(t,dt){
+    uT.value=t;zs=still||!dt?zg:zs+(zg-zs)*Math.min(1,dt*6);
+    if(focus<0&&down0===null&&!still)spin+=dt*.022;
+    mix=still?(focus>=0?1:0):Math.max(0,Math.min(1,mix+(focus>=0?dt:-dt)/1.5));
+    sys.rotation.y=spin;{const k=focus>=0?focus:from;if(k>=0){tp.copy(P[k].pos).applyAxisAngle(V3(0,1,0),spin);face=Math.atan2(tp.x,tp.z)+(CHAINS[k].n==="Arbitrum"?1.15:.62);if(face>Math.PI)face-=2*Math.PI}else face=0}sys.updateMatrixWorld(true);
+    const ge=still||!dt?1:Math.min(1,dt*2.6);["flow","trade","defi"].forEach((m,i)=>gm.setComponent(i,gm.getComponent(i)+((mode===m?1:0)-gm.getComponent(i))*ge));
+    P.forEach(p=>{p.r=still?p.goal:p.r+(p.goal-p.r)*Math.min(1,dt*3.5);p.s=still||!dt?p.to:p.s+(p.to-p.s)*Math.min(1,dt*3);const K=Math.abs(p.s);p.u.uK.value=K;p.u.uW.value=.17+.3*K;p.u.uPh.value=dt?p.u.uPh.value+dt*p.sp*Math.sign(p.s||1):t*p.sp*Math.sign(p.s||1);
+      p.u.uC.value.set(p.s>=0?0x14ffa0:0xff4a12).convertSRGBToLinear().multiplyScalar(gm.x).add(cc.copy(gold).multiplyScalar(gm.y)).add(cc.copy(sky2).multiplyScalar(gm.z));p.u.uR.value=p.r;p.beam.visible=show.fx&&gm.x>.01;p.storm.visible=show.fx&&gm.y>.01;p.shield.visible=show.fx&&gm.z>.01;p.fx.uI.value=p.storm.visible&&gm.y>=gm.z?gm.y:gm.z;p.wave+=dt/1.3;p.u.uWv.value=p.wave>1.3?-9:p.s>=0?p.wave:1-p.wave;
+      p.node.scale.setScalar(p.r*(1+gm.y*K*.035*Math.sin(t*(1.6+1.8*K))));p.upd(t,spin-(P[focus>=0?focus:from]===p?face:0));
+      vv.copy(p.pos);const l=vv.length();p.u.uB.value.copy(vv).multiplyScalar(Math.max(.3,(l-p.r*.86)/l))});
+    setCam();hole.quaternion.copy(cam.quaternion);
+    billboards.forEach(b=>{b.parent.getWorldQuaternion(b.quaternion).invert().multiply(cam.quaternion)});
+    compose();
+    const f=H/2/Math.tan(cam.fov*Math.PI/360);
+    P.forEach((p,i)=>{
+      vv.copy(p.pos).applyMatrix4(sys.matrixWorld);const z=vv.distanceTo(cam.position);vv.project(cam);p.vis=vv.z<1;
+      p.sx=(vv.x+1)/2*W;p.sy=(1-vv.y)/2*H;p.sr=p.r*f/z;
+      const h=label(CHAINS[i]);
+      if(p.h!==h){p.h=h;p.tag.innerHTML=h;p.w=p.tag.offsetWidth}
+      p.tag.style.opacity=mix>.05||!show.tags?0:1;
+      p.tx=Math.max(6,Math.min(W-p.w-6,p.sx-p.w/2));p.ty=Math.min(H-(W<=860?136:122),p.sy+p.sr*1.12+4);
+    });
+    // กันป้ายซ้อนกัน
+    if(mix<.05){const o=[...P].sort((a,b)=>a.ty-b.ty);o.forEach((p,i)=>{for(let k=0;k<i;k++){const q=o[k];if(p.tx<q.tx+q.w+4&&q.tx<p.tx+p.w+4&&p.ty<q.ty+36)p.ty=q.ty+36}});
+      P.forEach(p=>p.tag.style.transform=`translate(${p.tx}px,${p.ty}px)`)}
+    // เส้นชี้จากดาวไปแผงข้อมูล
+    const on=focus>=0&&mix>.9;lead.style.opacity=on?(mix-.9)*10:0;
+    if(on){const p=P[focus],q=$("detail"),w=q.offsetLeft,ty=q.offsetTop-(W>860?q.offsetHeight/2:0);
+      if(W>860){const x=Math.min(p.sx+p.sr*.66,w-60),y=p.sy-p.sr*.66,k=Math.min(w-14,x+Math.abs(y-ty));lp.setAttribute("d",`M${x} ${y}L${k} ${ty}H${w}`);lc.setAttribute("cx",x);lc.setAttribute("cy",y)}
+      else{lp.setAttribute("d",`M${p.sx} ${p.sy+p.sr*.5}V${ty}`);lc.setAttribute("cx",p.sx);lc.setAttribute("cy",p.sy+p.sr*.5)}}
+  }
+
+  /* input: drag, wheel, pinch, tap */
+  const pt=new Map();let down0=null,moved=0,pinch=0;
+  const zoom=k=>{zg=Math.max(focus<0?.45:.5,Math.min(1.9,zg*k))};
+  box.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);box.setPointerCapture(e.pointerId);if(pt.size===1){moved=0;down0=1;opt(false)}else{const[a,b]=[...pt.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99}};
+  box.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+    if(pt.size>1){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0&&d>0)zoom(pinch/d);pinch=d;return}
+    if(focus<0)spin+=dx*.005;else az-=dx*.007;el=Math.max(-.3,Math.min(.75,el+dy*.004))};
+  const end=e=>{const had=pt.delete(e.pointerId);if(!pt.size)down0=null;return had};
+  box.onpointercancel=end;
+  box.onpointerup=e=>{if(!end(e)||pt.size||moved>8)return;let best=-1,m=1e9;P.forEach((p,i)=>{const d=Math.hypot(p.sx-e.clientX,p.sy-e.clientY)-Math.max(p.sr,20);if(p.vis&&i!==focus&&d<14&&d<m){m=d;best=i}});
+    if(best>=0)go(best);else if(focus>=0&&Math.hypot(P[focus].sx-e.clientX,P[focus].sy-e.clientY)<P[focus].sr)P[focus].wave=0};
+  box.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.003))},{passive:false});
+  new ResizeObserver(fit).observe(box);fit();
+
+  const api={
+    sync(){const max=Math.max(...CHAINS.map(c=>(sizeBy==="mc"?mcap(c):capOf(c))||0));
+      P.forEach((p,i)=>{const c=CHAINS[i],m=sizeBy==="mc"?mcap(c):capOf(c),v=lvl(c);p.goal=m?.34+1.12*Math.pow(m/max,.42):.5;p.to=v.k*v.s;p.sp=v.sp})},
+    layer(n,on){if(n==="tags")show.tags=on;if(n==="orbits")orbits.forEach(o=>o.visible=on);if(n==="flow"){show.fx=on;P.forEach(p=>p.pts.visible=on)}},
+    zoom,
+    focus(i){if(i>=0&&focus>=0&&i!==focus)mix=Math.min(mix,.35);if(i<0)from=focus;else from=i;focus=i;az=0;el=0;zg=1;if(i>=0)P[i].wave=-.9},
+    test(t,i,q=0){focus=i;if(i>=0)from=i;mix=i>=0?1:0;spin=q;P.forEach(p=>p.r=p.goal);frame(t,0)}
+  };
+  /* loop with automatic quality */
+  let last=0,slow=0,cnt=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(box);
+  if(!window.CF_TEST)requestAnimationFrame(function loop(ms){
+    requestAnimationFrame(loop);const raw=(ms-last)/1000;last=ms;if(!vis||document.hidden)return;
+    frame(still?12:ms/1000,Math.min(.05,raw||0));
+    if(++cnt>40&&raw<.5){slow=slow*.95+raw*.05;if(cnt>110&&slow>.024&&total>13000){total/=2;P.forEach(p=>p.pts.geometry.setDrawRange(0,Math.floor(total/9)));cnt=0;slow=0}else if(cnt>110&&slow>.030&&ratio>.7){ratio=Math.max(.7,ratio*.8);cnt=0;slow=0;fit()}}
+  });
+  return api;
+}
+
+const getJSON=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw new Error(r.status);return r.json()};
+const LL="https://api.llama.fi",ok=x=>Number.isFinite(x);
+async function loadFlow(){
+  const data=await getJSON("https://stablecoins.llama.fi/stablecoins?includePrices=false"),out={},F={now:"current",d:"circulatingPrevDay",w:"circulatingPrevWeek",m:"circulatingPrevMonth"};
+  for(const c of CHAINS){
+    const z=()=>({now:0,d:0,w:0,m:0}),o=out[c.n]={total:z(),USDT:z(),USDC:z()};
+    for(const a of data.peggedAssets){const x=a.pegType==="peggedUSD"&&a.chainCirculating?.[c.n];if(!x)continue;
+      for(const k in F){const n=x[F[k]]?.peggedUSD||0;o.total[k]+=n;if(a.symbol==="USDT"||a.symbol==="USDC")o[a.symbol][k]+=n}}
+    if(!o.total.now||!o.total.w||!o.total.d||!o.total.m)throw new Error("no data "+c.n);
+  }
+  live=out;document.querySelectorAll("[data-coin]").forEach(b=>{b.disabled=false;b.title=""});render();
+}
+async function loadDex(c){
+  const x=await getJSON(`${LL}/overview/dexs/${encodeURIComponent(c.n)}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`),v=[x.total24h,x.total7d,x.total30d];
+  if(!v.every(n=>ok(n)&&n>0))throw new Error("dex "+c.n);liveDx[c.n]=v;
+}
+async function loadTvl(c){
+  const a=await getJSON(`${LL}/v2/historicalChainTvl/${encodeURIComponent(c.n)}`),z=a[a.length-1];
+  const ago=n=>{const t=z.date-n*86400;let b=a[0];for(let i=a.length-1;i>=0&&i>a.length-60;i--)if(Math.abs(a[i].date-t)<Math.abs(b.date-t))b=a[i];return(z.tvl/b.tvl-1)*100};
+  const v=[z.tvl,ago(1),ago(7),ago(30)];if(!v.every(ok)||!z.tvl)throw new Error("tvl "+c.n);liveTv[c.n]=v;
+}
+async function loadPrice(){
+  const p=await getJSON("https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_market_cap=true&ids="+CHAINS.map(c=>c.coinId).filter(Boolean).join(","));
+  for(const k in p)if(p[k].usd_market_cap)prices[k]={price:p[k].usd,mc:p[k].usd_market_cap};
+}
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function loadNews(){
+  if(!LOCAL&&location.protocol!=="file:"&&!hosted)return;
+  try{const x=await getJSON(hosted?"news.json?"+Math.floor(Date.now()/3e5):LOCAL?"/news":"http://localhost:8787/news");if(!Array.isArray(x.items)||!x.updated)return;const first=!NEWS||NEWS.updated!==x.updated;NEWS=x;if(first&&sel>=0)render()}catch(e){}
+}
+let busy=false;
+// บนเว็บสาธารณะ: อ่าน data.json ที่เซิร์ฟเวอร์เตรียมไว้ เร็วกว่าและไม่ยิง API จากทุกเครื่อง
+let hosted=null;
+async function loadHosted(){
+  if(hosted===false||!/^https?:$/.test(location.protocol))return false;
+  try{
+    const x=await getJSON("data.json?"+Math.floor(Date.now()/3e5));if(!x.updated||!x.tv)throw 0;
+    if(x.live&&CHAINS.every(c=>x.live[c.n])){live=x.live;document.querySelectorAll("[data-coin]").forEach(b=>{b.disabled=false;b.title=""})}
+    liveDx=x.dx||{};liveTv=x.tv;prices=x.prices||{};hosted=true;
+    const t=Object.values(x.at||{}),low=Math.min(...t),f=v=>new Date(v).toLocaleString("th-TH",Date.now()-v>72e6?{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"});
+    $("status").textContent=(Date.now()-x.updated>108e5?"ข้อมูลค้างตั้งแต่ ":"ข้อมูลอัปเดต ")+f(x.updated)+(x.updated-low>36e5?` (บางส่วนตั้งแต่ ${f(low)})`:"");
+    return true;
+  }catch(e){if(hosted===null)hosted=false;else $("status").textContent="เชื่อมต่อไม่ได้ แสดงข้อมูลรอบก่อน";return hosted===true}
+}
+async function load(){
+  if(busy)return;busy=true;$("status").textContent="กำลังดึงข้อมูล…";
+  if(await loadHosted()){busy=false;render();return}
+  const bad=new Set(),run=(name,f)=>f().catch(()=>bad.add(name));
+  // ทยอยยิงทีละ 4 คำขอ กันโดนจำกัดความถี่
+  const jobs=[()=>run("เงินไหล",loadFlow),()=>run("Market cap",loadPrice),...CHAINS.map(c=>()=>run("เทรด "+short(c),()=>loadDex(c))),...CHAINS.map(c=>()=>run("TVL "+short(c),()=>loadTvl(c)))];
+  await Promise.all(Array.from({length:4},async()=>{while(jobs.length)await jobs.shift()()}));
+  const all=2+CHAINS.length*2,l=[...bad],n=k=>l.filter(x=>x.startsWith(k)).length,
+    part=[...l.filter(x=>x==="เงินไหล"||x==="Market cap"),...["เทรด","TVL"].flatMap(k=>n(k)===CHAINS.length?[k]:l.filter(x=>x.startsWith(k+" ")))];
+  $("status").textContent=l.length===all?(live?"ดึงรอบใหม่ไม่สำเร็จ ใช้ข้อมูลรอบก่อน":"ข้อมูลสำรอง 25-26 ธ.ค. 2026 (ดึงข้อมูลสดไม่ได้)"):"ข้อมูลสดจาก DefiLlama ดึงเมื่อ "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})+(part.length?` (ยังไม่สด: ${part.slice(0,3).join(", ")}${part.length>3?" และอื่นๆ":""})`:"");
+  busy=false;render();
+}
+const pressed=(q,b)=>document.querySelectorAll(q).forEach(o=>o.setAttribute("aria-pressed",o===b));
+const bind=(k,fn)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{fn(b.dataset[k]);pressed(`[data-${k}]`,b);render()});
+bind("mode",v=>mode=v);bind("coin",v=>coin=v);bind("size",v=>sizeBy=v);bind("range",v=>range=v);
+document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);gl&&gl.layer(b.dataset.layer,on)});
+$("rail").onclick=e=>{const b=e.target.closest("[data-i]");if(b)go(+b.dataset.i===sel?-1:+b.dataset.i)};
+const opt=on=>{$("opt").hidden=!on;$("optb").setAttribute("aria-expanded",on)};
+$("optb").onclick=()=>opt($("opt").hidden);
+$("reload").onclick=load;$("zin").onclick=()=>gl&&gl.zoom(.8);$("zout").onclick=()=>gl&&gl.zoom(1.25);
+if(!document.fullscreenEnabled)$("full").hidden=true;
+$("full").onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$("full").hidden=true})};
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("opt").hidden)opt(false);else if(sel>=0)go(-1)}
+  if("123".includes(e.key)&&!e.metaKey&&!e.ctrlKey)$("modes").children[e.key-1].click();
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const o=order(),k=o.indexOf(sel),d=e.key==="ArrowRight"?1:-1,n=o.length;go(o[sel<0?0:(k+d+n)%n])}});
+try{gl=init3D()}catch(e){console.error(e);const p=document.createElement("p");p.style.cssText="position:absolute;inset:40% 20px auto;text-align:center";p.textContent="เปิดภาพ 3D ไม่ได้ ต้องต่ออินเทอร์เน็ตและใช้เบราว์เซอร์ที่รองรับ WebGL 2 ดูตัวเลขจากแถบด้านล่างแทนได้";$("stage").replaceChildren(p)}
+render();load().then(loadNews);
+// คำแนะนำครั้งแรก
+{let seen=true;try{seen=localStorage.getItem("cf-hint")}catch(e){}if(!seen&&!window.CF_TEST){const h=$("hint");h.hidden=false;const off=()=>{h.hidden=true;try{localStorage.setItem("cf-hint","1")}catch(e){}};h.onclick=off;$("stage").addEventListener("pointerdown",off,{once:true});$("rail").addEventListener("pointerdown",off,{once:true});setTimeout(off,9000)}}
+setInterval(loadNews,12e4);setInterval(()=>{if(!document.hidden)load()},9e5);
+</script>
+</body>
+</html>
