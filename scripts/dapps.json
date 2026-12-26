@@ -13,7 +13,8 @@
    ],
    "U": [
     "Aave"
-   ]
+   ],
+   "e": "Deposit coins to earn interest, or borrow against them"
   },
   {
    "z": "bank",
@@ -29,13 +30,14 @@
    "U": [
     "Morpho Blue",
     "Morpho"
-   ]
+   ],
+   "e": "Lend and borrow in separate markets, with curators who pick markets for you"
   },
   {
    "z": "dex",
    "n": "Uniswap",
    "url": "https://app.uniswap.org",
-   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
    "P": [
     "Uniswap V4",
     "Uniswap V3",
@@ -48,7 +50,8 @@
    ],
    "U": [
     "Uniswap"
-   ]
+   ],
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
   },
   {
    "z": "dex",
@@ -63,7 +66,8 @@
    ],
    "U": [
     "Curve DEX"
-   ]
+   ],
+   "e": "Swap similarly priced coins, such as stablecoins, with little slippage"
   },
   {
    "z": "power",
@@ -79,7 +83,8 @@
    "U": [
     "Lido Liquid Staking",
     "Lido"
-   ]
+   ],
+   "e": "Stake ETH for rewards and get stETH, which you can use elsewhere"
   },
   {
    "z": "fun",
@@ -95,7 +100,95 @@
    "U": [
     "Opensea Seaport",
     "OpenSea"
-   ]
+   ],
+   "e": "Marketplace for NFTs, art and digital collectibles"
+  },
+  {
+   "z": "bank",
+   "n": "Sky",
+   "url": "https://app.sky.money",
+   "P": [
+    "Sky Lending"
+   ],
+   "V": [
+    "Sky Lending"
+   ],
+   "U": [
+    "Sky Lending"
+   ],
+   "d": "วางเหรียญค้ำสร้าง USDS และฝาก USDS รับผลตอบแทน (เดิมชื่อ MakerDAO)",
+   "e": "Mint USDS against collateral and earn on USDS savings (formerly MakerDAO)"
+  },
+  {
+   "z": "bank",
+   "n": "Spark",
+   "url": "https://spark.finance",
+   "P": [
+    "SparkLend"
+   ],
+   "V": [
+    "SparkLend"
+   ],
+   "U": [
+    "SparkLend"
+   ],
+   "d": "ฝากสเตเบิลคอยน์รับผลตอบแทน และกู้ยืม",
+   "e": "Earn on stablecoins and borrow"
+  },
+  {
+   "z": "dex",
+   "n": "CoW Swap",
+   "url": "https://swap.cow.fi",
+   "P": [
+    "CowSwap",
+    "CoWSwap"
+   ],
+   "V": [
+    "CowSwap",
+    "CoWSwap"
+   ],
+   "U": [
+    "CowSwap",
+    "CoWSwap"
+   ],
+   "d": "แลกเหรียญโดยรวมคำสั่งหาราคาที่ดี และช่วยกันบอตแซงคิว",
+   "e": "Swaps that batch orders for better prices and protect against front-running bots"
+  },
+  {
+   "z": "dex",
+   "n": "PancakeSwap",
+   "url": "https://pancakeswap.finance",
+   "P": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "V": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "U": [
+    "PancakeSwap"
+   ],
+   "d": "แลกเหรียญ ฝากสภาพคล่อง และฟาร์ม เป็น DEX อันดับหนึ่งของ BNB Chain และมีหลายเชน",
+   "e": "Swap, provide liquidity and farm. The top DEX on BNB Chain, also on other chains"
+  },
+  {
+   "z": "power",
+   "n": "ether.fi",
+   "url": "https://www.ether.fi",
+   "P": [
+    "ether.fi Stake"
+   ],
+   "V": [
+    "ether.fi Stake"
+   ],
+   "U": [
+    "ether.fi Stake"
+   ],
+   "d": "ฝาก ETH รับผลตอบแทน ได้เหรียญ eETH และมีบัตรใช้จ่าย",
+   "e": "Stake ETH for rewards, get eETH, and use a spending card"
   }
  ],
  "Tron": [
@@ -115,7 +208,8 @@
    "U": [
     "JustLend V1",
     "JustLend"
-   ]
+   ],
+   "e": "Lend and borrow on Tron, and rent energy to cut gas costs"
   },
   {
    "z": "bank",
@@ -130,7 +224,8 @@
    ],
    "U": [
     "USDD"
-   ]
+   ],
+   "e": "Mint USDD, a Tron-based stablecoin, against collateral"
   },
   {
    "z": "dex",
@@ -153,7 +248,8 @@
     "SUNSwap",
     "SunSwap",
     "SUN.io"
-   ]
+   ],
+   "e": "Swap tokens on Tron and provide liquidity"
   },
   {
    "z": "power",
@@ -168,7 +264,8 @@
    ],
    "U": [
     "JustLend sTRX"
-   ]
+   ],
+   "e": "Stake TRX for rewards and get sTRX, which you can use elsewhere"
   },
   {
    "z": "fun",
@@ -183,7 +280,8 @@
    ],
    "U": [
     "SunPump"
-   ]
+   ],
+   "e": "Create and trade new memecoins on Tron"
   }
  ],
  "Solana": [
@@ -202,13 +300,14 @@
    "U": [
     "Kamino Lend",
     "Kamino"
-   ]
+   ],
+   "e": "Lend, borrow and use automated liquidity vaults on Solana"
   },
   {
    "z": "bank",
    "n": "Jupiter Lend",
    "url": "https://jup.ag",
-   "d": "ฝากรับดอกเบี้ยและกู้ยืมในแอป Jupiter ซึ่งมีตัวหาราคาแลกเหรียญที่ดีที่สุดด้วย",
+   "d": "ฝากรับดอกเบี้ยและกู้ยืมในแอป Jupiter",
    "P": [
     "Jupiter Lend"
    ],
@@ -217,7 +316,8 @@
    ],
    "U": [
     "Jupiter Lend"
-   ]
+   ],
+   "e": "Earn interest and borrow inside the Jupiter app"
   },
   {
    "z": "dex",
@@ -232,7 +332,8 @@
    ],
    "U": [
     "Raydium AMM"
-   ]
+   ],
+   "e": "Swap and provide liquidity. Many memecoins trade here"
   },
   {
    "z": "dex",
@@ -247,7 +348,8 @@
    ],
    "U": [
     "Orca DEX"
-   ]
+   ],
+   "e": "Easy swaps and liquidity within a chosen price range"
   },
   {
    "z": "fun",
@@ -265,7 +367,8 @@
    "U": [
     "pump.fun",
     "PumpSwap"
-   ]
+   ],
+   "e": "Create a memecoin in a few clicks and trade it on PumpSwap"
   },
   {
    "z": "race",
@@ -280,7 +383,8 @@
    ],
    "U": [
     "Jupiter Perpetual Exchange"
-   ]
+   ],
+   "e": "Trade SOL, ETH and BTC with leverage"
   },
   {
    "z": "power",
@@ -295,7 +399,127 @@
    ],
    "U": [
     "Jito Liquid Staking"
-   ]
+   ],
+   "e": "Stake SOL for rewards and get JitoSOL, which you can use elsewhere"
+  },
+  {
+   "z": "fun",
+   "n": "FOMO",
+   "url": "https://fomo.family",
+   "P": [
+    "fomo Wallet"
+   ],
+   "V": [
+    "fomo Wallet"
+   ],
+   "U": [
+    "fomo Wallet"
+   ],
+   "d": "แอปเทรดคริปโตแบบโซเชียล เห็นว่าเพื่อนและเทรดเดอร์ซื้อขายอะไร",
+   "e": "Social trading app that shows what friends and traders are buying"
+  },
+  {
+   "z": "fun",
+   "n": "Axiom",
+   "url": "https://axiom.trade",
+   "P": [
+    "Axiom"
+   ],
+   "V": [
+    "Axiom"
+   ],
+   "U": [
+    "Axiom"
+   ],
+   "d": "หน้าจอเทรดมีมคอยน์แบบเร็ว ดูเหรียญใหม่และติดตามกระเป๋า",
+   "e": "Fast memecoin trading terminal with new-token feeds and wallet tracking"
+  },
+  {
+   "z": "fun",
+   "n": "GMGN",
+   "url": "https://gmgn.ai",
+   "P": [
+    "GMGN"
+   ],
+   "V": [
+    "GMGN"
+   ],
+   "U": [
+    "GMGN"
+   ],
+   "d": "ค้นหาและเทรดมีมคอยน์ ดูกระเป๋าที่ทำกำไรและความเสี่ยงของเหรียญ",
+   "e": "Find and trade memecoins, track profitable wallets and check token risks"
+  },
+  {
+   "z": "dex",
+   "n": "Meteora",
+   "url": "https://app.meteora.ag",
+   "P": [
+    "Meteora DLMM",
+    "Meteora DAMM V2",
+    "Meteora DAMM V1"
+   ],
+   "V": [
+    "Meteora DLMM",
+    "Meteora DAMM V2",
+    "Meteora DAMM V1"
+   ],
+   "U": [
+    "Meteora"
+   ],
+   "d": "แลกเหรียญและฝากสภาพคล่องแบบปรับค่าธรรมเนียมเอง นิยมใช้เปิดตัวเหรียญใหม่",
+   "e": "Swap and provide liquidity with dynamic fees. Popular for new token launches"
+  },
+  {
+   "z": "dex",
+   "n": "Jupiter",
+   "url": "https://jup.ag",
+   "P": [
+    "Jupiter Aggregator"
+   ],
+   "V": [
+    "Jupiter Aggregator"
+   ],
+   "U": [
+    "Jupiter Aggregator"
+   ],
+   "d": "หาราคาแลกเหรียญที่ดีที่สุดจากทุก DEX บน Solana",
+   "e": "Finds the best swap price across Solana DEXs"
+  },
+  {
+   "z": "power",
+   "n": "Marinade",
+   "url": "https://marinade.finance",
+   "P": [
+    "Marinade Liquid Staking"
+   ],
+   "V": [
+    "Marinade Liquid Staking"
+   ],
+   "U": [
+    "Marinade Liquid Staking"
+   ],
+   "d": "Stake SOL โดยกระจายให้ผู้ตรวจสอบหลายราย",
+   "e": "Stake SOL spread across many validators"
+  },
+  {
+   "z": "power",
+   "n": "Sanctum",
+   "url": "https://www.sanctum.so",
+   "P": [
+    "Sanctum Validator LSTs",
+    "Sanctum Infinity"
+   ],
+   "V": [
+    "Sanctum Validator LSTs",
+    "Sanctum Infinity"
+   ],
+   "U": [
+    "Sanctum Validator LSTs",
+    "Sanctum Infinity"
+   ],
+   "d": "รวมเหรียญ Stake ของ Solana หลายแบบ แลกไปมาระหว่างกันได้",
+   "e": "Hub for Solana staking tokens, with swaps between them"
   }
  ],
  "BSC": [
@@ -303,7 +527,7 @@
    "z": "dex",
    "n": "PancakeSwap",
    "url": "https://pancakeswap.finance",
-   "d": "แลกเหรียญอันดับหนึ่งของ BNB Chain ฝากสภาพคล่องและฟาร์มได้",
+   "d": "แลกเหรียญ ฝากสภาพคล่อง และฟาร์ม เป็น DEX อันดับหนึ่งของ BNB Chain และมีหลายเชน",
    "P": [
     "PancakeSwap AMM",
     "PancakeSwap AMM V3",
@@ -316,7 +540,8 @@
    ],
    "U": [
     "PancakeSwap"
-   ]
+   ],
+   "e": "Swap, provide liquidity and farm. The top DEX on BNB Chain, also on other chains"
   },
   {
    "z": "bank",
@@ -331,7 +556,8 @@
    ],
    "U": [
     "Venus Core Pool"
-   ]
+   ],
+   "e": "Lend and borrow on BNB Chain"
   },
   {
    "z": "power",
@@ -346,7 +572,8 @@
    ],
    "U": [
     "Lista Liquid Staking"
-   ]
+   ],
+   "e": "Stake BNB for rewards and get slisBNB. Also offers lending"
   },
   {
    "z": "fun",
@@ -361,7 +588,8 @@
    ],
    "U": [
     "four.meme"
-   ]
+   ],
+   "e": "Create and trade new memecoins on BNB Chain"
   },
   {
    "z": "fun",
@@ -376,7 +604,8 @@
    ],
    "U": [
     "Flap sh"
-   ]
+   ],
+   "e": "Another memecoin launchpad on BNB Chain"
   },
   {
    "z": "oracle",
@@ -391,7 +620,76 @@
    ],
    "U": [
     "Predict Fun"
-   ]
+   ],
+   "e": "Prediction market for events on BNB Chain"
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ],
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
+  },
+  {
+   "z": "bank",
+   "n": "Aave",
+   "url": "https://aave.com",
+   "P": [
+    "Aave V3"
+   ],
+   "V": [
+    "Aave V3"
+   ],
+   "U": [
+    "Aave"
+   ],
+   "d": "ฝากเหรียญรับดอกเบี้ย หรือวางเหรียญค้ำแล้วกู้เหรียญอื่นออกมาใช้",
+   "e": "Deposit coins to earn interest, or borrow against them"
+  },
+  {
+   "z": "fun",
+   "n": "GMGN",
+   "url": "https://gmgn.ai",
+   "P": [
+    "GMGN"
+   ],
+   "V": [
+    "GMGN"
+   ],
+   "U": [
+    "GMGN"
+   ],
+   "d": "ค้นหาและเทรดมีมคอยน์ ดูกระเป๋าที่ทำกำไรและความเสี่ยงของเหรียญ",
+   "e": "Find and trade memecoins, track profitable wallets and check token risks"
+  },
+  {
+   "z": "race",
+   "n": "Aster",
+   "url": "https://www.asterdex.com",
+   "P": [
+    "Aster Perps"
+   ],
+   "V": [
+    "Aster Perps"
+   ],
+   "U": [
+    "Aster Perps"
+   ],
+   "d": "เทรดฟิวเจอร์สมีเลเวอเรจ มีผู้ใช้มากบน BNB Chain",
+   "e": "Trade perpetual futures with leverage, mainly on BNB Chain"
   }
  ],
  "Hyperliquid L1": [
@@ -411,7 +709,8 @@
    "U": [
     "Hyperliquid Perps",
     "Hyperliquid"
-   ]
+   ],
+   "e": "On-chain futures exchange with leverage, plus spot trading"
   },
   {
    "z": "bank",
@@ -426,7 +725,8 @@
    ],
    "U": [
     "HyperLend Pooled"
-   ]
+   ],
+   "e": "Lend and borrow on Hyperliquid"
   },
   {
    "z": "power",
@@ -441,7 +741,8 @@
    ],
    "U": [
     "Kinetiq kHYPE"
-   ]
+   ],
+   "e": "Stake HYPE for rewards and get kHYPE, which you can use elsewhere"
   },
   {
    "z": "dex",
@@ -456,7 +757,8 @@
    ],
    "U": [
     "Project X"
-   ]
+   ],
+   "e": "Swap and provide liquidity on HyperEVM"
   },
   {
    "z": "oracle",
@@ -471,7 +773,96 @@
    ],
    "U": [
     "Hyperliquid Outcomes"
-   ]
+   ],
+   "e": "Hyperliquid's prediction market"
+  },
+  {
+   "z": "race",
+   "n": "trade[XYZ]",
+   "url": "https://trade.xyz",
+   "P": [
+    "trade[XYZ]"
+   ],
+   "V": [
+    "trade[XYZ]"
+   ],
+   "U": [
+    "trade[XYZ]"
+   ],
+   "d": "เทรดหุ้น ทองคำ และสินค้าโภคภัณฑ์แบบฟิวเจอร์สบน Hyperliquid",
+   "e": "Perpetual futures on stocks, gold and commodities, on Hyperliquid"
+  },
+  {
+   "z": "bank",
+   "n": "Felix",
+   "url": "https://www.usefelix.xyz",
+   "P": [
+    "Felix CDP",
+    "Felix Vaults"
+   ],
+   "V": [
+    "Felix CDP",
+    "Felix Vaults"
+   ],
+   "U": [
+    "Felix CDP",
+    "Felix Vaults"
+   ],
+   "d": "วางเหรียญค้ำกู้สเตเบิลคอยน์ และฝากรับผลตอบแทนบน Hyperliquid",
+   "e": "Borrow stablecoins against collateral and earn yield on Hyperliquid"
+  },
+  {
+   "z": "bank",
+   "n": "Morpho",
+   "url": "https://app.morpho.org",
+   "P": [
+    "Morpho Blue"
+   ],
+   "V": [
+    "Morpho Blue"
+   ],
+   "U": [
+    "Morpho Blue"
+   ],
+   "d": "ฝากปล่อยกู้และกู้ยืม แยกตลาดเป็นคู่เหรียญ มีผู้ดูแลกองคอยเลือกตลาดให้",
+   "e": "Lend and borrow in separate markets, with curators who pick markets for you"
+  },
+  {
+   "z": "dex",
+   "n": "HyperSwap",
+   "url": "https://app.hyperswap.exchange",
+   "P": [
+    "HyperSwap V3",
+    "HyperSwap V2"
+   ],
+   "V": [
+    "HyperSwap V3",
+    "HyperSwap V2"
+   ],
+   "U": [
+    "HyperSwap"
+   ],
+   "d": "แลกเหรียญบน HyperEVM",
+   "e": "Swap tokens on HyperEVM"
+  },
+  {
+   "z": "dex",
+   "n": "KittenSwap",
+   "url": "https://kittenswap.finance",
+   "P": [
+    "Kittenswap Algebra",
+    "Kittenswap Finance"
+   ],
+   "V": [
+    "Kittenswap Algebra",
+    "Kittenswap Finance"
+   ],
+   "U": [
+    "Kittenswap Algebra",
+    "Kittenswap Finance"
+   ],
+   "d": "แลกเหรียญและฝากสภาพคล่องบน HyperEVM",
+   "e": "Swap and provide liquidity on HyperEVM"
   }
  ],
  "Base": [
@@ -489,7 +880,8 @@
    "U": [
     "Morpho Blue",
     "Morpho"
-   ]
+   ],
+   "e": "Lend and borrow in separate markets, with curators who pick markets for you"
   },
   {
    "z": "bank",
@@ -504,7 +896,8 @@
    ],
    "U": [
     "Aave"
-   ]
+   ],
+   "e": "Deposit coins to earn interest, or borrow against them"
   },
   {
    "z": "dex",
@@ -521,13 +914,14 @@
     "Aerodrome Slipstream",
     "Aerodrome V1"
    ],
-   "U": []
+   "U": [],
+   "e": "The main DEX on Base (formerly Aerodrome), with rewards for liquidity"
   },
   {
    "z": "dex",
    "n": "Uniswap",
    "url": "https://app.uniswap.org",
-   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
    "P": [
     "Uniswap V4",
     "Uniswap V3",
@@ -540,7 +934,8 @@
    ],
    "U": [
     "Uniswap"
-   ]
+   ],
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
   },
   {
    "z": "fun",
@@ -555,7 +950,124 @@
    ],
    "U": [
     "clanker"
-   ]
+   ],
+   "e": "Create new tokens on Base by messaging a bot"
+  },
+  {
+   "z": "dex",
+   "n": "PancakeSwap",
+   "url": "https://pancakeswap.finance",
+   "P": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "V": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "U": [
+    "PancakeSwap"
+   ],
+   "d": "แลกเหรียญ ฝากสภาพคล่อง และฟาร์ม เป็น DEX อันดับหนึ่งของ BNB Chain และมีหลายเชน",
+   "e": "Swap, provide liquidity and farm. The top DEX on BNB Chain, also on other chains"
+  },
+  {
+   "z": "bank",
+   "n": "Moonwell",
+   "url": "https://moonwell.fi",
+   "P": [
+    "Moonwell Lending"
+   ],
+   "V": [
+    "Moonwell Lending"
+   ],
+   "U": [
+    "Moonwell Lending"
+   ],
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืมแบบใช้ง่าย",
+   "e": "Simple lending and borrowing"
+  },
+  {
+   "z": "bank",
+   "n": "Compound",
+   "url": "https://www.compound.xyz",
+   "P": [
+    "Compound V3"
+   ],
+   "V": [
+    "Compound V3"
+   ],
+   "U": [
+    "Compound V3"
+   ],
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืม เป็นหนึ่งในเจ้าแรกของ DeFi",
+   "e": "Lend and borrow on one of the oldest DeFi apps"
+  },
+  {
+   "z": "fun",
+   "n": "Virtuals",
+   "url": "https://app.virtuals.io",
+   "P": [
+    "Virtuals Protocol"
+   ],
+   "V": [
+    "Virtuals Protocol"
+   ],
+   "U": [
+    "Virtuals Protocol"
+   ],
+   "d": "สร้างและซื้อขายเหรียญของ AI Agent",
+   "e": "Create and trade tokens of AI agents"
+  },
+  {
+   "z": "fun",
+   "n": "Zora",
+   "url": "https://zora.co",
+   "P": [
+    "ZORA Coins"
+   ],
+   "V": [
+    "ZORA Coins"
+   ],
+   "U": [
+    "ZORA Coins"
+   ],
+   "d": "โพสต์คอนเทนต์แล้วกลายเป็นเหรียญให้คนซื้อขาย",
+   "e": "Post content that becomes a tradable coin"
+  },
+  {
+   "z": "fun",
+   "n": "OpenSea",
+   "url": "https://opensea.io",
+   "P": [
+    "Opensea Seaport"
+   ],
+   "V": [
+    "Opensea Seaport"
+   ],
+   "U": [
+    "Opensea Seaport"
+   ],
+   "d": "ตลาดซื้อขาย NFT งานศิลปะ และของสะสมดิจิทัล",
+   "e": "Marketplace for NFTs, art and digital collectibles"
+  },
+  {
+   "z": "race",
+   "n": "Veranta",
+   "url": "https://www.veranta.xyz",
+   "P": [
+    "Veranta"
+   ],
+   "V": [
+    "Veranta"
+   ],
+   "U": [
+    "Veranta"
+   ],
+   "d": "เทรดฟิวเจอร์สคริปโต ค่าเงิน และสินค้าโภคภัณฑ์บน Base (เดิมชื่อ Avantis)",
+   "e": "Perpetual futures on crypto, FX and commodities on Base (formerly Avantis)"
   }
  ],
  "Arbitrum": [
@@ -572,7 +1084,8 @@
    ],
    "U": [
     "Aave"
-   ]
+   ],
+   "e": "Deposit coins to earn interest, or borrow against them"
   },
   {
    "z": "bank",
@@ -588,13 +1101,14 @@
    ],
    "U": [
     "Fluid Lending"
-   ]
+   ],
+   "e": "Lend, borrow and swap from one shared pool"
   },
   {
    "z": "dex",
    "n": "Uniswap",
    "url": "https://app.uniswap.org",
-   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
    "P": [
     "Uniswap V4",
     "Uniswap V3",
@@ -607,7 +1121,8 @@
    ],
    "U": [
     "Uniswap"
-   ]
+   ],
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
   },
   {
    "z": "race",
@@ -623,7 +1138,8 @@
    "U": [
     "GMX EVM",
     "GMX"
-   ]
+   ],
+   "e": "Trade futures with leverage, or supply liquidity to earn fees"
   },
   {
    "z": "bank",
@@ -639,7 +1155,127 @@
    "U": [
     "Pendle V2",
     "Pendle"
-   ]
+   ],
+   "e": "Trade future yield, or lock in a fixed return"
+  },
+  {
+   "z": "dex",
+   "n": "PancakeSwap",
+   "url": "https://pancakeswap.finance",
+   "P": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "V": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "U": [
+    "PancakeSwap"
+   ],
+   "d": "แลกเหรียญ ฝากสภาพคล่อง และฟาร์ม เป็น DEX อันดับหนึ่งของ BNB Chain และมีหลายเชน",
+   "e": "Swap, provide liquidity and farm. The top DEX on BNB Chain, also on other chains"
+  },
+  {
+   "z": "dex",
+   "n": "Camelot",
+   "url": "https://camelot.exchange",
+   "P": [
+    "Camelot V3",
+    "Camelot V2"
+   ],
+   "V": [
+    "Camelot V3",
+    "Camelot V2"
+   ],
+   "U": [
+    "Camelot V3",
+    "Camelot V2"
+   ],
+   "d": "DEX ที่เกิดบน Arbitrum แลกเหรียญและฝากสภาพคล่อง",
+   "e": "Arbitrum-native DEX for swaps and liquidity"
+  },
+  {
+   "z": "dex",
+   "n": "Curve",
+   "url": "https://www.curve.finance",
+   "P": [
+    "Curve DEX"
+   ],
+   "V": [
+    "Curve DEX"
+   ],
+   "U": [
+    "Curve DEX"
+   ],
+   "d": "แลกเหรียญที่ราคาใกล้กัน เช่น สเตเบิลคอยน์ด้วยกัน ให้ราคาคลาดเคลื่อนน้อย",
+   "e": "Swap similarly priced coins, such as stablecoins, with little slippage"
+  },
+  {
+   "z": "bank",
+   "n": "Morpho",
+   "url": "https://app.morpho.org",
+   "P": [
+    "Morpho Blue"
+   ],
+   "V": [
+    "Morpho Blue"
+   ],
+   "U": [
+    "Morpho Blue"
+   ],
+   "d": "ฝากปล่อยกู้และกู้ยืม แยกตลาดเป็นคู่เหรียญ มีผู้ดูแลกองคอยเลือกตลาดให้",
+   "e": "Lend and borrow in separate markets, with curators who pick markets for you"
+  },
+  {
+   "z": "bank",
+   "n": "Compound",
+   "url": "https://www.compound.xyz",
+   "P": [
+    "Compound V3"
+   ],
+   "V": [
+    "Compound V3"
+   ],
+   "U": [
+    "Compound V3"
+   ],
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืม เป็นหนึ่งในเจ้าแรกของ DeFi",
+   "e": "Lend and borrow on one of the oldest DeFi apps"
+  },
+  {
+   "z": "race",
+   "n": "Gains",
+   "url": "https://gains.trade",
+   "P": [
+    "Gains Network"
+   ],
+   "V": [
+    "Gains Network"
+   ],
+   "U": [
+    "Gains Network"
+   ],
+   "d": "เทรดฟิวเจอร์สคริปโต ค่าเงิน หุ้น ด้วยเลเวอเรจสูง",
+   "e": "Leveraged trading on crypto, FX and stocks"
+  },
+  {
+   "z": "fun",
+   "n": "OpenSea",
+   "url": "https://opensea.io",
+   "P": [
+    "Opensea Seaport"
+   ],
+   "V": [
+    "Opensea Seaport"
+   ],
+   "U": [
+    "Opensea Seaport"
+   ],
+   "d": "ตลาดซื้อขาย NFT งานศิลปะ และของสะสมดิจิทัล",
+   "e": "Marketplace for NFTs, art and digital collectibles"
   }
  ],
  "Robinhood Chain": [
@@ -657,13 +1293,14 @@
    "U": [
     "Morpho Blue",
     "Morpho"
-   ]
+   ],
+   "e": "Lend and borrow in separate markets, with curators who pick markets for you"
   },
   {
    "z": "dex",
    "n": "Uniswap",
    "url": "https://app.uniswap.org",
-   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
    "P": [
     "Uniswap V4",
     "Uniswap V3",
@@ -676,7 +1313,8 @@
    ],
    "U": [
     "Uniswap"
-   ]
+   ],
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
   },
   {
    "z": "race",
@@ -691,7 +1329,8 @@
    ],
    "U": [
     "Lighter Robinhood Perps"
-   ]
+   ],
+   "e": "Trade futures with leverage on Robinhood Chain"
   },
   {
    "z": "race",
@@ -706,7 +1345,8 @@
    ],
    "U": [
     "Arcus Perps"
-   ]
+   ],
+   "e": "Trade futures with leverage on Robinhood Chain"
   },
   {
    "z": "fun",
@@ -727,7 +1367,72 @@
     "Pons V2",
     "Pons V3",
     "Pons"
-   ]
+   ],
+   "e": "Memecoin launchpad on Robinhood Chain"
+  },
+  {
+   "z": "dex",
+   "n": "Aero",
+   "url": "https://aero.xyz",
+   "P": [
+    "Aero Slipstream"
+   ],
+   "V": [
+    "Aero Slipstream"
+   ],
+   "U": [
+    "-"
+   ],
+   "d": "ตลาดแลกเหรียญหลักของ Base (เดิมชื่อ Aerodrome) ฝากสภาพคล่องรับรางวัลได้",
+   "e": "The main DEX on Base (formerly Aerodrome), with rewards for liquidity"
+  },
+  {
+   "z": "fun",
+   "n": "GMGN",
+   "url": "https://gmgn.ai",
+   "P": [
+    "GMGN"
+   ],
+   "V": [
+    "GMGN"
+   ],
+   "U": [
+    "GMGN"
+   ],
+   "d": "ค้นหาและเทรดมีมคอยน์ ดูกระเป๋าที่ทำกำไรและความเสี่ยงของเหรียญ",
+   "e": "Find and trade memecoins, track profitable wallets and check token risks"
+  },
+  {
+   "z": "fun",
+   "n": "Axiom",
+   "url": "https://axiom.trade",
+   "P": [
+    "Axiom"
+   ],
+   "V": [
+    "Axiom"
+   ],
+   "U": [
+    "Axiom"
+   ],
+   "d": "หน้าจอเทรดมีมคอยน์แบบเร็ว ดูเหรียญใหม่และติดตามกระเป๋า",
+   "e": "Fast memecoin trading terminal with new-token feeds and wallet tracking"
+  },
+  {
+   "z": "fun",
+   "n": "OpenSea",
+   "url": "https://opensea.io",
+   "P": [
+    "Opensea Seaport"
+   ],
+   "V": [
+    "Opensea Seaport"
+   ],
+   "U": [
+    "Opensea Seaport"
+   ],
+   "d": "ตลาดซื้อขาย NFT งานศิลปะ และของสะสมดิจิทัล",
+   "e": "Marketplace for NFTs, art and digital collectibles"
   }
  ],
  "Polygon": [
@@ -744,7 +1449,8 @@
    ],
    "U": [
     "Polymarket International"
-   ]
+   ],
+   "e": "Prediction market for politics, sports and crypto. Prices reflect implied odds"
   },
   {
    "z": "bank",
@@ -759,7 +1465,8 @@
    ],
    "U": [
     "Aave"
-   ]
+   ],
+   "e": "Deposit coins to earn interest, or borrow against them"
   },
   {
    "z": "dex",
@@ -776,13 +1483,14 @@
    ],
    "U": [
     "Quickswap"
-   ]
+   ],
+   "e": "Swap and provide liquidity on one of Polygon's oldest DEXs"
   },
   {
    "z": "dex",
    "n": "Uniswap",
    "url": "https://app.uniswap.org",
-   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากสภาพคล่องรับค่าธรรมเนียมได้",
    "P": [
     "Uniswap V4",
     "Uniswap V3",
@@ -795,7 +1503,8 @@
    ],
    "U": [
     "Uniswap"
-   ]
+   ],
+   "e": "Swap tokens from your own wallet, or provide liquidity to earn fees"
   },
   {
    "z": "fun",
@@ -810,7 +1519,88 @@
    ],
    "U": [
     "Courtyard"
-   ]
+   ],
+   "e": "Trade real collectible cards kept in a vault and issued as NFTs"
+  },
+  {
+   "z": "dex",
+   "n": "Curve",
+   "url": "https://www.curve.finance",
+   "P": [
+    "Curve DEX"
+   ],
+   "V": [
+    "Curve DEX"
+   ],
+   "U": [
+    "Curve DEX"
+   ],
+   "d": "แลกเหรียญที่ราคาใกล้กัน เช่น สเตเบิลคอยน์ด้วยกัน ให้ราคาคลาดเคลื่อนน้อย",
+   "e": "Swap similarly priced coins, such as stablecoins, with little slippage"
+  },
+  {
+   "z": "dex",
+   "n": "KyberSwap",
+   "url": "https://kyberswap.com",
+   "P": [
+    "KyberSwap Aggregator"
+   ],
+   "V": [
+    "KyberSwap Aggregator"
+   ],
+   "U": [
+    "KyberSwap"
+   ],
+   "d": "หาราคาแลกเหรียญที่ดีจากหลาย DEX",
+   "e": "Finds good swap prices across DEXs"
+  },
+  {
+   "z": "bank",
+   "n": "Compound",
+   "url": "https://www.compound.xyz",
+   "P": [
+    "Compound V3"
+   ],
+   "V": [
+    "Compound V3"
+   ],
+   "U": [
+    "Compound V3"
+   ],
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืม เป็นหนึ่งในเจ้าแรกของ DeFi",
+   "e": "Lend and borrow on one of the oldest DeFi apps"
+  },
+  {
+   "z": "race",
+   "n": "Gains",
+   "url": "https://gains.trade",
+   "P": [
+    "Gains Network"
+   ],
+   "V": [
+    "Gains Network"
+   ],
+   "U": [
+    "Gains Network"
+   ],
+   "d": "เทรดฟิวเจอร์สคริปโต ค่าเงิน หุ้น ด้วยเลเวอเรจสูง",
+   "e": "Leveraged trading on crypto, FX and stocks"
+  },
+  {
+   "z": "fun",
+   "n": "OpenSea",
+   "url": "https://opensea.io",
+   "P": [
+    "Opensea Seaport"
+   ],
+   "V": [
+    "Opensea Seaport"
+   ],
+   "U": [
+    "Opensea Seaport"
+   ],
+   "d": "ตลาดซื้อขาย NFT งานศิลปะ และของสะสมดิจิทัล",
+   "e": "Marketplace for NFTs, art and digital collectibles"
   }
  ]
 }
