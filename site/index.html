@@ -367,14 +367,14 @@ void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW),N=normalize(vN);
  float au=smoothstep(.80,.93,abs(p.y))*(1.-smoothstep(.93,.985,abs(p.y)));
  col+=uC2*au*pow(ns(vec3(atan(p.z,p.x)*5.,uT*.5,p.y*8.)),2.)*3.;
  gl_FragColor=vec4(col,1.);}`,
-ring:`void main(){float r=length(vO.xz),x=(r-1.35)/1.0;if(x<0.||x>1.)discard;
+ring:`uniform float uFade;void main(){if(uFade>.97)discard;float r=length(vO.xz),x=(r-1.35)/1.0;if(x<0.||x>1.)discard;
  float d=.35+.65*ns(vec3(r*22.,0.,0.));d*=.45+.75*ns(vec3(r*95.,3.,0.));d*=.7+.5*ns(vec3(r*280.,8.,0.));
  d*=1.-.94*smoothstep(.028,.012,abs(x-.62));d*=1.-.8*smoothstep(.02,.006,abs(x-.29));d*=smoothstep(0.,.05,x)*smoothstep(1.,.95,x);
  float an=atan(vO.z,vO.x);d*=.86+.28*ns(vec3(r*60.,an*14.,1.));
  vec3 c=mix(mix(uC*1.1,vec3(.62,.48,1.),ns(vec3(r*13.,5.,1.))*.55),uC2,smoothstep(.55,.95,x)*.8);
  vec3 Lo=normalize(KEY*mat3(modelMatrix));float b=dot(vO,Lo);float s=length(vO-Lo*b);float sh=b<0.?smoothstep(.93,1.03,s):1.;
  vec3 V=normalize(cameraPosition-vW);float fw=pow(max(dot(-V,normalize(-vW)),0.),4.);
- gl_FragColor=vec4(c*(.72*sh+.03+fw*.8),clamp(d*1.15,0.,.96));}`,
+ gl_FragColor=vec4(c*(.72*sh+.03+fw*.8),clamp(d*1.15,0.,.96)*(1.-uFade));}`,
 // ดวงอาทิตย์ BSC
 star:`void main(){vec3 p=normalize(vO),V=normalize(cameraPosition-vW);float mu=max(dot(normalize(vN),V),0.);
  vec3 q=p*3.2+vec3(uT*.03,-uT*.02,0.);float w=fbm(q+fbm(q*1.7+uT*.04)*1.8);float fil=pow(ridge(p*4.6+w*1.5+uT*.02),2.);
@@ -599,7 +599,7 @@ function init3D(){
   const T=THREE,box=$("stage"),R=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
   if(!R.capabilities.isWebGL2)throw new Error("WebGL2 required");
   box.prepend(R.domElement);R.autoClear=false;
-  const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,300),sys=new T.Group();S.add(sys);
+  const uFade={value:0},S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,300),sys=new T.Group();S.add(sys);
   const KEY={value:new T.Vector3(-.52,.62,.587)},uT={value:0},uPx={value:800},lin=h=>new T.Color(h).convertSRGBToLinear();
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const V3=(x,y,z)=>new T.Vector3(x,y,z),rdir=()=>{const z=rnd()*2-1,a=rnd()*6.2832,r=Math.sqrt(1-z*z);return V3(r*Math.cos(a),z,r*Math.sin(a))};
@@ -689,7 +689,7 @@ function init3D(){
       return(t,q)=>{spin.rotation.y=-.35+Math.sin(t*.07)*.45-q}},
     "Solana"(g){
       const tilt=new T.Group();tilt.rotation.set(.42,0,-.36);g.add(tilt);const b=new T.Mesh(ball,mat(FS.gas,"#9945FF","#14F195",{},{uRing:{value:1}}));b.scale.y=.93;tilt.add(b);
-      const rg=new T.RingGeometry(1.34,2.36,160,1);rg.rotateX(-Math.PI/2);tilt.add(new T.Mesh(rg,mat(FS.ring,"#9945FF","#14F195",{transparent:true,depthWrite:false,side:T.DoubleSide})));
+      const rg=new T.RingGeometry(1.34,2.36,160,1);rg.rotateX(-Math.PI/2);tilt.add(new T.Mesh(rg,mat(FS.ring,"#9945FF","#14F195",{transparent:true,depthWrite:false,side:T.DoubleSide},{uFade})));
       air("#8a5cff",1.05,tilt,4).scale.y=.98;glow("#7a3cff",4.2,.24,g);return t=>{b.rotation.y=t*.12}},
     "BSC"(g){
       const b=new T.Mesh(ball,mat(FS.star,"#F3BA2F"));b.scale.setScalar(.92);g.add(b);const c=new T.Mesh(plane,mat(FS.corona,"#F3BA2F",null,ADD));c.scale.setScalar(6.07);g.add(c);billboards.push(c);
@@ -808,7 +808,7 @@ function init3D(){
       vv.copy(p.pos);const l=vv.length();p.u.uB.value.copy(vv).multiplyScalar(Math.max(.3,(l-p.r*.86)/l))});
     if(isl){const p=P[isl.i],grow=still||!dt?1:ease(Math.max(0,Math.min(1,(mix-.45)/.5)));isl.g.scale.setScalar(p.r);isl.g.rotation.y=face-spin;const L2=W<=860?PP:PL;
       isl.list.forEach((q,n)=>{const[x,y]=L2[q.k];q.o.g.position.set(x,y+.025*Math.sin(t*.7+n*2),.62);q.o.g.scale.setScalar(.3*Math.max(.001,grow));q.o.g.rotation.y=Math.sin(t*.12+n)*.35+(q.z===zone?t*.12:0);q.o.up(t)});isl.g.visible=mix>.4;isl.g.updateMatrixWorld(true)}
-    setCam();hole.quaternion.copy(cam.quaternion);
+    uFade.value=ease(zm);setCam();hole.quaternion.copy(cam.quaternion);
     billboards.forEach(b=>{b.parent.getWorldQuaternion(b.quaternion).invert().multiply(cam.quaternion)});
     compose();
     const f=H/2/Math.tan(cam.fov*Math.PI/360);
@@ -860,7 +860,7 @@ function init3D(){
   if(!window.CF_TEST)requestAnimationFrame(function loop(ms){
     requestAnimationFrame(loop);const raw=(ms-last)/1000;last=ms;if(!vis||document.hidden)return;
     frame(still?12:ms/1000,Math.min(.05,raw||0));
-    if(++cnt>40&&raw<.5){slow=slow*.95+raw*.05;if(cnt>110&&slow>.024&&total>13000){total/=2;P.forEach(p=>p.pts.geometry.setDrawRange(0,Math.floor(total/9)));cnt=0;slow=0}else if(cnt>110&&slow>.030&&ratio>.7){ratio=Math.max(.7,ratio*.8);cnt=0;slow=0;fit()}}
+    if(++cnt>40&&raw<.5){slow=slow*.95+raw*.05;if(cnt>110&&slow>.0215&&total>13000){total/=2;P.forEach(p=>p.pts.geometry.setDrawRange(0,Math.floor(total/9)));cnt=0;slow=0}else if(cnt>110&&slow>.0215&&ratio>.85){ratio=Math.max(.85,ratio*.82);cnt=0;slow=0;fit()}}
   });
   return api;
 }
