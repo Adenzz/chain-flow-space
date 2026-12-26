@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "11,41 * * * *" # ทุก 30 นาที (GitHub อาจเริ่มช้ากว่ากำหนด)
+    - cron: "7,37 * * * *" # ทุก 30 นาที (GitHub อาจเริ่มช้ากว่ากำหนด)
 permissions:
   contents: read
   pages: write
