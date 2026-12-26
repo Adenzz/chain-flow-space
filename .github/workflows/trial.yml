@@ -1,0 +1,12 @@
+name: Trial
+on:
+  push:
+    branches: [thai-news-test]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/trial.mjs
