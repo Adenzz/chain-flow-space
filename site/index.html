@@ -770,7 +770,7 @@ async function loadPrice(){
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 async function loadNews(){
   if(!LOCAL&&location.protocol!=="file:"&&!hosted)return;
-  try{const x=await getJSON(hosted?"news.json?"+Math.floor(Date.now()/3e5):LOCAL?"/news":"http://localhost:8787/news");if(!Array.isArray(x.items)||!x.updated)return;const first=!NEWS||NEWS.updated!==x.updated;NEWS=x;if(first&&sel>=0)render()}catch(e){}
+  try{const x=await getJSON(hosted?"news.json?"+hosted:LOCAL?"/news":"http://localhost:8787/news");if(!Array.isArray(x.items)||!x.updated)return;const first=!NEWS||NEWS.updated!==x.updated;NEWS=x;if(first&&sel>=0)render()}catch(e){}
 }
 let busy=false;
 // บนเว็บสาธารณะ: อ่าน data.json ที่เซิร์ฟเวอร์เตรียมไว้ เร็วกว่าและไม่ยิง API จากทุกเครื่อง
@@ -780,11 +780,11 @@ async function loadHosted(){
   try{
     const x=await getJSON("data.json?"+Math.floor(Date.now()/3e5));if(!x.updated||!x.tv)throw 0;
     if(x.live&&CHAINS.every(c=>x.live[c.n])){live=x.live;document.querySelectorAll("[data-coin]").forEach(b=>{b.disabled=false;b.title=""})}
-    liveDx=x.dx||{};liveTv=x.tv;prices=x.prices||{};hosted=true;
+    liveDx=x.dx||{};liveTv=x.tv;prices=x.prices||{};hosted=x.updated;
     const t=Object.values(x.at||{}),low=Math.min(...t),f=v=>new Date(v).toLocaleString("th-TH",Date.now()-v>72e6?{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"});
     $("status").textContent=(Date.now()-x.updated>108e5?"ข้อมูลค้างตั้งแต่ ":"ข้อมูลอัปเดต ")+f(x.updated)+(x.updated-low>36e5?` (บางส่วนตั้งแต่ ${f(low)})`:"");
     return true;
-  }catch(e){if(hosted===null)hosted=false;else $("status").textContent="เชื่อมต่อไม่ได้ แสดงข้อมูลรอบก่อน";return hosted===true}
+  }catch(e){if(hosted===null)hosted=false;else $("status").textContent="เชื่อมต่อไม่ได้ แสดงข้อมูลรอบก่อน";return!!hosted}
 }
 async function load(){
   if(busy)return;busy=true;$("status").textContent="กำลังดึงข้อมูล…";
