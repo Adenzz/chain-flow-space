@@ -1,0 +1,816 @@
+{
+ "Ethereum": [
+  {
+   "z": "bank",
+   "n": "Aave",
+   "url": "https://aave.com",
+   "d": "ฝากเหรียญรับดอกเบี้ย หรือวางเหรียญค้ำแล้วกู้เหรียญอื่นออกมาใช้",
+   "P": [
+    "Aave V3"
+   ],
+   "V": [
+    "Aave V3"
+   ],
+   "U": [
+    "Aave"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Morpho",
+   "url": "https://app.morpho.org",
+   "d": "ฝากปล่อยกู้และกู้ยืม แยกตลาดเป็นคู่เหรียญ มีผู้ดูแลกองคอยเลือกตลาดให้",
+   "P": [
+    "Morpho Blue"
+   ],
+   "V": [
+    "Morpho Blue"
+   ],
+   "U": [
+    "Morpho Blue",
+    "Morpho"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Curve",
+   "url": "https://www.curve.finance",
+   "d": "แลกเหรียญที่ราคาใกล้กัน เช่น สเตเบิลคอยน์ด้วยกัน ให้ราคาคลาดเคลื่อนน้อย",
+   "P": [
+    "Curve DEX"
+   ],
+   "V": [
+    "Curve DEX"
+   ],
+   "U": [
+    "Curve DEX"
+   ]
+  },
+  {
+   "z": "power",
+   "n": "Lido",
+   "url": "https://lido.fi",
+   "d": "ฝาก ETH ช่วยรักษาเครือข่ายรับผลตอบแทน โดยได้เหรียญ stETH ไปใช้ต่อได้",
+   "P": [
+    "Lido Liquid Staking"
+   ],
+   "V": [
+    "Lido Liquid Staking"
+   ],
+   "U": [
+    "Lido Liquid Staking",
+    "Lido"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "OpenSea",
+   "url": "https://opensea.io",
+   "d": "ตลาดซื้อขาย NFT งานศิลปะ และของสะสมดิจิทัล",
+   "P": [
+    "Opensea Seaport"
+   ],
+   "V": [
+    "Opensea Seaport"
+   ],
+   "U": [
+    "Opensea Seaport",
+    "OpenSea"
+   ]
+  }
+ ],
+ "Tron": [
+  {
+   "z": "bank",
+   "n": "JustLend",
+   "url": "https://justlend.org",
+   "d": "ฝากเหรียญรับดอกเบี้ยหรือกู้ยืมบน Tron และเช่าพลังงานลดค่าแก๊ส",
+   "P": [
+    "JustLend V1",
+    "JustLend V2"
+   ],
+   "V": [
+    "JustLend V1",
+    "JustLend V2"
+   ],
+   "U": [
+    "JustLend V1",
+    "JustLend"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "USDD",
+   "url": "https://usdd.io",
+   "d": "วางเหรียญค้ำเพื่อสร้าง USDD ซึ่งเป็นสเตเบิลคอยน์ของฝั่ง Tron",
+   "P": [
+    "USDD"
+   ],
+   "V": [
+    "USDD"
+   ],
+   "U": [
+    "USDD"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "SunSwap",
+   "url": "https://sun.io",
+   "d": "แลกเหรียญบน Tron และฝากสภาพคล่อง",
+   "P": [
+    "SUNSwap V1",
+    "SUNSwap V2",
+    "SUNSwap V3",
+    "SunSwap V4"
+   ],
+   "V": [
+    "SUNSwap V1",
+    "SUNSwap V2",
+    "SUNSwap V3",
+    "SunSwap V4"
+   ],
+   "U": [
+    "SUNSwap",
+    "SunSwap",
+    "SUN.io"
+   ]
+  },
+  {
+   "z": "power",
+   "n": "JustLend sTRX",
+   "url": "https://app.justlend.org/strx",
+   "d": "ฝาก TRX รับผลตอบแทนจากการ Stake แล้วได้ sTRX ไปใช้ต่อ",
+   "P": [
+    "JustLend sTRX"
+   ],
+   "V": [
+    "JustLend sTRX"
+   ],
+   "U": [
+    "JustLend sTRX"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "SunPump",
+   "url": "https://sunpump.meme",
+   "d": "สร้างและเทรดมีมคอยน์เปิดใหม่บน Tron",
+   "P": [
+    "SunPump"
+   ],
+   "V": [
+    "SunPump"
+   ],
+   "U": [
+    "SunPump"
+   ]
+  }
+ ],
+ "Solana": [
+  {
+   "z": "bank",
+   "n": "Kamino",
+   "url": "https://kamino.com",
+   "d": "ฝาก กู้ยืม และกองสภาพคล่องอัตโนมัติบน Solana",
+   "P": [
+    "Kamino Lend",
+    "Kamino Liquidity"
+   ],
+   "V": [
+    "Kamino Lend"
+   ],
+   "U": [
+    "Kamino Lend",
+    "Kamino"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Jupiter Lend",
+   "url": "https://jup.ag",
+   "d": "ฝากรับดอกเบี้ยและกู้ยืมในแอป Jupiter ซึ่งมีตัวหาราคาแลกเหรียญที่ดีที่สุดด้วย",
+   "P": [
+    "Jupiter Lend"
+   ],
+   "V": [
+    "Jupiter Lend"
+   ],
+   "U": [
+    "Jupiter Lend"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Raydium",
+   "url": "https://raydium.io",
+   "d": "แลกเหรียญและฝากสภาพคล่อง มีมคอยน์จำนวนมากมาเทรดต่อที่นี่",
+   "P": [
+    "Raydium AMM"
+   ],
+   "V": [
+    "Raydium AMM"
+   ],
+   "U": [
+    "Raydium AMM"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Orca",
+   "url": "https://www.orca.so",
+   "d": "แลกเหรียญหน้าตาใช้ง่าย และฝากสภาพคล่องแบบกำหนดช่วงราคา",
+   "P": [
+    "Orca DEX"
+   ],
+   "V": [
+    "Orca DEX"
+   ],
+   "U": [
+    "Orca DEX"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "pump.fun",
+   "url": "https://pump.fun",
+   "d": "สร้างมีมคอยน์ได้ในไม่กี่คลิก และเทรดต่อบน PumpSwap",
+   "P": [
+    "pump.fun",
+    "PumpSwap"
+   ],
+   "V": [
+    "pump.fun",
+    "PumpSwap"
+   ],
+   "U": [
+    "pump.fun",
+    "PumpSwap"
+   ]
+  },
+  {
+   "z": "race",
+   "n": "Jupiter Perps",
+   "url": "https://jup.ag",
+   "d": "เทรด SOL, ETH, BTC แบบใช้เลเวอเรจ",
+   "P": [
+    "Jupiter Perpetual Exchange"
+   ],
+   "V": [
+    "Jupiter Perpetual Exchange"
+   ],
+   "U": [
+    "Jupiter Perpetual Exchange"
+   ]
+  },
+  {
+   "z": "power",
+   "n": "Jito",
+   "url": "https://www.jito.network",
+   "d": "ฝาก SOL รับผลตอบแทนจากการ Stake แล้วได้ JitoSOL ไปใช้ต่อ",
+   "P": [
+    "Jito Liquid Staking"
+   ],
+   "V": [
+    "Jito Liquid Staking"
+   ],
+   "U": [
+    "Jito Liquid Staking"
+   ]
+  }
+ ],
+ "BSC": [
+  {
+   "z": "dex",
+   "n": "PancakeSwap",
+   "url": "https://pancakeswap.finance",
+   "d": "แลกเหรียญอันดับหนึ่งของ BNB Chain ฝากสภาพคล่องและฟาร์มได้",
+   "P": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "V": [
+    "PancakeSwap AMM",
+    "PancakeSwap AMM V3",
+    "PancakeSwap Infinity"
+   ],
+   "U": [
+    "PancakeSwap"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Venus",
+   "url": "https://app.venus.io",
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืมบน BNB Chain",
+   "P": [
+    "Venus Core Pool"
+   ],
+   "V": [
+    "Venus Core Pool"
+   ],
+   "U": [
+    "Venus Core Pool"
+   ]
+  },
+  {
+   "z": "power",
+   "n": "Lista",
+   "url": "https://lista.org",
+   "d": "ฝาก BNB รับผลตอบแทนแล้วได้ slisBNB ไปใช้ต่อ มีบริการกู้ยืมด้วย",
+   "P": [
+    "Lista Liquid Staking"
+   ],
+   "V": [
+    "Lista Liquid Staking"
+   ],
+   "U": [
+    "Lista Liquid Staking"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "four.meme",
+   "url": "https://four.meme",
+   "d": "สร้างและเทรดมีมคอยน์เปิดใหม่บน BNB Chain",
+   "P": [
+    "four.meme"
+   ],
+   "V": [
+    "four.meme"
+   ],
+   "U": [
+    "four.meme"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "Flap",
+   "url": "",
+   "d": "แหล่งเปิดตัวมีมคอยน์อีกแห่งของ BNB Chain",
+   "P": [
+    "Flap sh"
+   ],
+   "V": [
+    "Flap sh"
+   ],
+   "U": [
+    "Flap sh"
+   ]
+  },
+  {
+   "z": "oracle",
+   "n": "Predict Fun",
+   "url": "",
+   "d": "ตลาดคาดการณ์ผลเหตุการณ์ต่างๆ บน BNB Chain",
+   "P": [
+    "Predict Fun"
+   ],
+   "V": [
+    "Predict Fun"
+   ],
+   "U": [
+    "Predict Fun"
+   ]
+  }
+ ],
+ "Hyperliquid L1": [
+  {
+   "z": "race",
+   "n": "Hyperliquid",
+   "url": "https://app.hyperliquid.xyz",
+   "d": "กระดานเทรดฟิวเจอร์สบนเชน มีเลเวอเรจ และเทรด Spot ได้",
+   "P": [
+    "Hyperliquid HLP",
+    "Hyperliquid Spot Orderbook"
+   ],
+   "V": [
+    "Hyperliquid Perps",
+    "Hyperliquid Spot Orderbook"
+   ],
+   "U": [
+    "Hyperliquid Perps",
+    "Hyperliquid"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "HyperLend",
+   "url": "https://app.hyperlend.finance",
+   "d": "ฝากเหรียญรับดอกเบี้ยและกู้ยืมบน Hyperliquid",
+   "P": [
+    "HyperLend Pooled"
+   ],
+   "V": [
+    "HyperLend Pooled"
+   ],
+   "U": [
+    "HyperLend Pooled"
+   ]
+  },
+  {
+   "z": "power",
+   "n": "Kinetiq",
+   "url": "https://kinetiq.xyz",
+   "d": "ฝาก HYPE รับผลตอบแทนจากการ Stake แล้วได้ kHYPE ไปใช้ต่อ",
+   "P": [
+    "Kinetiq kHYPE"
+   ],
+   "V": [
+    "Kinetiq kHYPE"
+   ],
+   "U": [
+    "Kinetiq kHYPE"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Project X",
+   "url": "https://www.prjx.com",
+   "d": "แลกเหรียญและฝากสภาพคล่องบน HyperEVM",
+   "P": [
+    "Project X"
+   ],
+   "V": [
+    "Project X"
+   ],
+   "U": [
+    "Project X"
+   ]
+  },
+  {
+   "z": "oracle",
+   "n": "Hyperliquid Outcomes",
+   "url": "",
+   "d": "ตลาดคาดการณ์ผลเหตุการณ์ของ Hyperliquid",
+   "P": [
+    "Hyperliquid Outcomes"
+   ],
+   "V": [
+    "Hyperliquid Outcomes"
+   ],
+   "U": [
+    "Hyperliquid Outcomes"
+   ]
+  }
+ ],
+ "Base": [
+  {
+   "z": "bank",
+   "n": "Morpho",
+   "url": "https://app.morpho.org",
+   "d": "ฝากปล่อยกู้และกู้ยืม แยกตลาดเป็นคู่เหรียญ มีผู้ดูแลกองคอยเลือกตลาดให้",
+   "P": [
+    "Morpho Blue"
+   ],
+   "V": [
+    "Morpho Blue"
+   ],
+   "U": [
+    "Morpho Blue",
+    "Morpho"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Aave",
+   "url": "https://aave.com",
+   "d": "ฝากเหรียญรับดอกเบี้ย หรือวางเหรียญค้ำแล้วกู้เหรียญอื่นออกมาใช้",
+   "P": [
+    "Aave V3"
+   ],
+   "V": [
+    "Aave V3"
+   ],
+   "U": [
+    "Aave"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Aero",
+   "url": "https://aero.xyz",
+   "d": "ตลาดแลกเหรียญหลักของ Base (เดิมชื่อ Aerodrome) ฝากสภาพคล่องรับรางวัลได้",
+   "P": [
+    "Aero Slipstream",
+    "Aerodrome Slipstream",
+    "Aerodrome V1"
+   ],
+   "V": [
+    "Aero Slipstream",
+    "Aerodrome Slipstream",
+    "Aerodrome V1"
+   ],
+   "U": []
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "Clanker",
+   "url": "https://www.clanker.world",
+   "d": "สร้างโทเคนใหม่บน Base ด้วยการสั่งบอต",
+   "P": [
+    "clanker"
+   ],
+   "V": [
+    "clanker"
+   ],
+   "U": [
+    "clanker"
+   ]
+  }
+ ],
+ "Arbitrum": [
+  {
+   "z": "bank",
+   "n": "Aave",
+   "url": "https://aave.com",
+   "d": "ฝากเหรียญรับดอกเบี้ย หรือวางเหรียญค้ำแล้วกู้เหรียญอื่นออกมาใช้",
+   "P": [
+    "Aave V3"
+   ],
+   "V": [
+    "Aave V3"
+   ],
+   "U": [
+    "Aave"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Fluid",
+   "url": "https://fluid.io",
+   "d": "ฝาก กู้ยืม และแลกเหรียญในระบบสภาพคล่องเดียวกัน",
+   "P": [
+    "Fluid Lending"
+   ],
+   "V": [
+    "Fluid Lending",
+    "Fluid DEX"
+   ],
+   "U": [
+    "Fluid Lending"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ]
+  },
+  {
+   "z": "race",
+   "n": "GMX",
+   "url": "https://gmx.io",
+   "d": "เทรดฟิวเจอร์สมีเลเวอเรจ หรือฝากเหรียญเป็นคู่สัญญารับค่าธรรมเนียม",
+   "P": [
+    "GMX EVM"
+   ],
+   "V": [
+    "GMX EVM"
+   ],
+   "U": [
+    "GMX EVM",
+    "GMX"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Pendle",
+   "url": "https://www.pendle.finance",
+   "d": "แยกและซื้อขายดอกเบี้ยในอนาคต ล็อกผลตอบแทนคงที่ได้",
+   "P": [
+    "Pendle V2"
+   ],
+   "V": [
+    "Pendle V2"
+   ],
+   "U": [
+    "Pendle V2",
+    "Pendle"
+   ]
+  }
+ ],
+ "Robinhood Chain": [
+  {
+   "z": "bank",
+   "n": "Morpho",
+   "url": "https://app.morpho.org",
+   "d": "ฝากปล่อยกู้และกู้ยืม แยกตลาดเป็นคู่เหรียญ มีผู้ดูแลกองคอยเลือกตลาดให้",
+   "P": [
+    "Morpho Blue"
+   ],
+   "V": [
+    "Morpho Blue"
+   ],
+   "U": [
+    "Morpho Blue",
+    "Morpho"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ]
+  },
+  {
+   "z": "race",
+   "n": "Lighter",
+   "url": "https://robinhoodchain.lighter.xyz",
+   "d": "เทรดฟิวเจอร์สมีเลเวอเรจบน Robinhood Chain",
+   "P": [
+    "Lighter Robinhood Perps"
+   ],
+   "V": [
+    "Lighter Robinhood Perps"
+   ],
+   "U": [
+    "Lighter Robinhood Perps"
+   ]
+  },
+  {
+   "z": "race",
+   "n": "Arcus",
+   "url": "https://arcus.xyz",
+   "d": "เทรดฟิวเจอร์สมีเลเวอเรจบน Robinhood Chain",
+   "P": [
+    "Arcus Perps"
+   ],
+   "V": [
+    "Arcus Perps"
+   ],
+   "U": [
+    "Arcus Perps"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "Pons",
+   "url": "https://www.ponsfamily.com/launchpad",
+   "d": "แหล่งสร้างและเทรดมีมคอยน์ของ Robinhood Chain",
+   "P": [
+    "Pons V1",
+    "Pons V2",
+    "Pons V3"
+   ],
+   "V": [
+    "Pons V1",
+    "Pons V2",
+    "Pons V3"
+   ],
+   "U": [
+    "Pons V2",
+    "Pons V3",
+    "Pons"
+   ]
+  }
+ ],
+ "Polygon": [
+  {
+   "z": "oracle",
+   "n": "Polymarket",
+   "url": "",
+   "d": "ตลาดคาดการณ์ผลเหตุการณ์ เช่น การเมือง กีฬา คริปโต ราคาในตลาดสะท้อนความน่าจะเป็น",
+   "P": [
+    "Polymarket International"
+   ],
+   "V": [
+    "Polymarket International"
+   ],
+   "U": [
+    "Polymarket International"
+   ]
+  },
+  {
+   "z": "bank",
+   "n": "Aave",
+   "url": "https://aave.com",
+   "d": "ฝากเหรียญรับดอกเบี้ย หรือวางเหรียญค้ำแล้วกู้เหรียญอื่นออกมาใช้",
+   "P": [
+    "Aave V3"
+   ],
+   "V": [
+    "Aave V3"
+   ],
+   "U": [
+    "Aave"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "QuickSwap",
+   "url": "https://quickswap.exchange",
+   "d": "แลกเหรียญและฝากสภาพคล่อง เป็น DEX เก่าแก่ของ Polygon",
+   "P": [
+    "Quickswap Dex",
+    "Quickswap V3"
+   ],
+   "V": [
+    "Quickswap Dex",
+    "Quickswap V3"
+   ],
+   "U": [
+    "Quickswap"
+   ]
+  },
+  {
+   "z": "dex",
+   "n": "Uniswap",
+   "url": "https://app.uniswap.org",
+   "d": "แลกเหรียญจากกระเป๋าตัวเองโดยไม่ผ่านกระดานเทรด และฝากเหรียญเป็นสภาพคล่องรับค่าธรรมเนียมได้",
+   "P": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "V": [
+    "Uniswap V4",
+    "Uniswap V3",
+    "Uniswap V2"
+   ],
+   "U": [
+    "Uniswap"
+   ]
+  },
+  {
+   "z": "fun",
+   "n": "Courtyard",
+   "url": "https://courtyard.io",
+   "d": "ซื้อขายการ์ดสะสมจริงที่เก็บในห้องนิรภัยและออกเป็น NFT",
+   "P": [
+    "Courtyard"
+   ],
+   "V": [
+    "Courtyard"
+   ],
+   "U": [
+    "Courtyard"
+   ]
+  }
+ ]
+}

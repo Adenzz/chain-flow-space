@@ -1,6 +1,6 @@
 // ดึงข้อมูลและข่าวทั้งหมด แล้วเขียน site/data.json กับ site/news.json
 // ส่วนไหนดึงไม่ได้จะใช้ค่ารอบก่อนที่อยู่บนเว็บ พร้อมเวลาเดิมของส่วนนั้น
-import { appendFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { parse, merge } from "./news.mjs";
 
 const CHAINS = ["Ethereum", "Tron", "Solana", "BSC", "Hyperliquid L1", "Base", "Arbitrum", "Robinhood Chain", "Polygon"];
@@ -29,7 +29,7 @@ async function get(url, as = "json", tries = 3) {
 const num = (...v) => v.every(Number.isFinite), log = [];
 const old = async f => { if (!E.SITE_URL) return null; try { return await get(OLD + f + "?" + Date.now(), "json", 2); } catch { return null; } };
 const [was, wasNews] = await Promise.all([old("data.json"), old("news.json")]);
-const now = Date.now(), D = { updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, tv: { ...was?.tv }, prices: { ...was?.prices } };
+const now = Date.now(), DX = {}, D = { apps: { ...was?.apps }, updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, tv: { ...was?.tv }, prices: { ...was?.prices } };
 const part = async (name, f) => { try { await f(); D.at[name] = now; } catch (e) { log.push(`${name}: ${e.message}`); } };
 
 await part("flow", async () => {
@@ -48,7 +48,7 @@ for (const c of CHAINS) {
   const id = encodeURIComponent(c);
   await part("dx " + c, async () => {
     const x = await get(`${LL}/overview/dexs/${id}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`), v = [x.total24h, x.total7d, x.total30d];
-    if (!num(...v) || v.some(n => n <= 0)) throw new Error("ตัวเลขไม่ครบ"); D.dx[c] = v.map(Math.round);
+    if (!num(...v) || v.some(n => n <= 0)) throw new Error("ตัวเลขไม่ครบ"); D.dx[c] = v.map(Math.round); DX[c] = x.protocols || [];
   });
   await part("tv " + c, async () => {
     const a = await get(`${LL}/v2/historicalChainTvl/${id}`), z = a.at(-1);
@@ -56,6 +56,27 @@ for (const c of CHAINS) {
     const v = [Math.round(z.tvl), ago(1), ago(7), ago(30)]; if (!num(...v) || !v[0]) throw new Error("ตัวเลขไม่ครบ"); D.tv[c] = v;
   });
 }
+// ตัวเลขของ dApp แต่ละตัวในรายชื่อ dapps.json
+const R = JSON.parse(await readFile(new URL("dapps.json", import.meta.url), "utf8")), Q = "?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true";
+let PROT = null;
+await part("protocols", async () => { PROT = await get(LL + "/protocols"); if (!Array.isArray(PROT) || PROT.length < 1000) { PROT = null; throw new Error("รายชื่อไม่ครบ"); } });
+if (PROT) for (const c of CHAINS) await part("apps " + c, async () => {
+  const id = encodeURIComponent(c), key = c === "BSC" ? "Binance" : c;
+  const [F, U] = await Promise.all(["fees", "active-users"].map(k => get(`${LL}/overview/${k}/${id}${Q}`).then(x => x.protocols || []).catch(e => { log.push(`${k} ${c}: ${e.message}`); return []; })));
+  const pick = (l, n) => l.filter(p => n.includes(p.displayName) || n.includes(p.name)), sum = (l, f) => l.reduce((s, p) => s + (Number(f(p)) || 0), 0), out = {};
+  const week = l => { const a = sum(l, p => p.total7d), b = sum(l, p => p.total14dto7d); return b > 0 && a > 0 ? +((a / b - 1) * 100).toFixed(1) : null; };
+  for (const a of R[c]) {
+    const t = pick(PROT, a.P), v = pick(DX[c] || [], a.V), f = pick(F, a.V), u = pick(U, a.U), m = {};
+    const tvl = sum(t, p => p.chainTvls?.[key]); if (tvl > 0) { m.t = Math.round(tvl); const w = t.filter(p => p.chainTvls?.[key] > 0 && Number.isFinite(p.change_7d)); if (w.length) m.t7 = +(sum(w, p => p.chainTvls[key] * p.change_7d) / sum(w, p => p.chainTvls[key])).toFixed(1); }
+    const vol = sum(v, p => p.total24h), fee = sum(f, p => p.total24h);
+    if (vol > 1e5) { m.v = Math.round(vol); if (["dex", "fun", "oracle"].includes(a.z)) m.v7 = week(v); }
+    if (fee > 0) { m.f = Math.round(fee); m.f7 = week(f); if (["race", "fun", "oracle"].includes(a.z)) m.by = "f"; }
+    if (u.length) m.u = Math.max(...u.map(p => p.total24h || 0)); // ไม่บวกกัน เพราะกระเป๋าอาจซ้ำ
+    for (const k in m) if (m[k] == null) delete m[k];
+    out[a.n] = m;
+  }
+  if (!Object.values(out).some(m => m.t)) throw new Error("ไม่มีตัวเลข"); D.apps[c] = out;
+});
 await part("price", async () => {
   const p = await get(`${CG}/api/v3/simple/price?vs_currencies=usd&include_market_cap=true&ids=${COINS.join(",")}`), out = {};
   for (const k in p) if (p[k].usd_market_cap) out[k] = { price: p[k].usd, mc: Math.round(p[k].usd_market_cap) };
@@ -76,4 +97,4 @@ if (!D.live && !Object.keys(D.dx).length && !Object.keys(D.tv).length) { console
 await writeFile(new URL("data.json", OUT), JSON.stringify(D)); await writeFile(new URL("news.json", OUT), JSON.stringify(news));
 await writeFile(new URL("../todo.json", import.meta.url), JSON.stringify(todo));
 if (E.GITHUB_OUTPUT) await appendFile(E.GITHUB_OUTPUT, `todo=${todo.length}\n`);
-console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${2 + CHAINS.length * 2} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
+console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${3 + CHAINS.length * 3} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
