@@ -93,7 +93,7 @@ h1{font:700 17px/1.2 var(--disp);margin:0}
 .big{font:700 40px/1.1 var(--disp);margin-top:10px}.note{font-size:12.5px;color:var(--dim);margin:8px 0 10px}
 table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px}th{font-weight:400;color:var(--dim);text-align:right;padding:3px 0}th:first-child{text-align:left}td{text-align:right;font-weight:600;padding:3px 0}tr.on th:first-child{color:var(--text);font-weight:600}thead th{font-size:12.5px;border-bottom:1px solid var(--line)}
 dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-size:14px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600}
-.news{border-top:1px solid var(--line);padding-top:10px;font-size:14px}.news a{color:var(--in)}.news ul{list-style:none;margin:8px 0;padding:0}.news li{margin:0 0 10px;line-height:1.4}.news li a{display:block;color:var(--text);text-decoration-color:var(--line);text-underline-offset:3px}.news li a:hover{text-decoration-color:var(--in)}
+.news{border-top:1px solid var(--line);padding-top:10px;font-size:14px}.news a{color:var(--in)}.news ul{list-style:none;margin:8px 0;padding:0}.news li{margin:0 0 10px;line-height:1.4}.news li a{display:block;color:var(--text);text-decoration-color:var(--line);text-underline-offset:3px}.news .en{display:block;font-size:12px;line-height:1.35;color:var(--dim);opacity:.85;margin-top:2px}.news li a:hover{text-decoration-color:var(--in)}
 .x{float:right;min-height:32px}
 #rail{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + var(--sb));display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 #rail button{height:62px;text-align:left;padding:8px 10px;position:relative;overflow:hidden;min-width:0}
@@ -207,7 +207,7 @@ function newsHTML(c){
   L.sort((a,b)=>(b.chains[c.n]-day(b.t)*.35)-(a.chains[c.n]-day(a.t)*.35)||b.t-a.t);
   const old=Date.now()-NEWS.updated>36e5;
   return`<span class="sub">ข่าวช่วงใกล้กัน ใน ${RN[range]} (${old?"ตัวช่วยไม่ได้อัปเดตตั้งแต่ ":"อัปเดต "}${new Date(NEWS.updated).toLocaleString("th-TH",old?{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"})})</span>`+
-    (L.length?`<ul>${L.slice(0,5).map(i=>`<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a><span class="sub">${esc(i.source)}, ${ago(i.t)}</span></li>`).join("")}</ul><span class="sub">ข่าวที่พูดถึงเชนนี้ ไม่ได้แปลว่าเป็นสาเหตุที่เงินไหล</span>`:`<div>ยังไม่พบข่าวของเชนนี้ในช่วง ${RN[range]}</div>`);
+    (L.length?`<ul>${L.slice(0,5).map(i=>`<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.th||i.title)}</a>${i.th?`<span class="en" lang="en">${esc(i.title)}</span>`:""}<span class="sub">${esc(i.source)}, ${ago(i.t)}</span></li>`).join("")}</ul><span class="sub">ข่าวที่พูดถึงเชนนี้ ไม่ได้แปลว่าเป็นสาเหตุที่เงินไหล${L.slice(0,5).some(i=>i.th)?" หัวข้อไทยแปลโดย AI อาจคลาดเคลื่อน กดอ่านต้นทางเพื่อยืนยัน":""}</span>`:`<div>ยังไม่พบข่าวของเชนนี้ในช่วง ${RN[range]}</div>`);
 }
 function detail(c,what){
   const R=Object.keys(RN),pr=c.coinId&&prices[c.coinId],m=mcap(c),row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`,t=tvl(c),f=mode==="flow"&&flow(c);

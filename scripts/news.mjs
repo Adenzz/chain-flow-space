@@ -32,7 +32,7 @@ export function parse(xml, source, now = Date.now()) {
       const inTitle = rs.some(r => r.test(title)), inDesc = rs.some(r => r.test(desc));
       if (inTitle || inDesc) chains[n] = (inTitle ? 3 : 1) + (MONEY.test(title) ? 1 : 0);
     }
-    return { title, url, source, t, chains };
+    return { title, desc, url, source, t, chains };
   }).filter(i => i.title && i.url && i.t > now - KEEP && i.t < now + 36e5);
 }
 

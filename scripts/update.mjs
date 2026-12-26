@@ -1,6 +1,6 @@
 // ดึงข้อมูลและข่าวทั้งหมด แล้วเขียน site/data.json กับ site/news.json
 // ส่วนไหนดึงไม่ได้จะใช้ค่ารอบก่อนที่อยู่บนเว็บ พร้อมเวลาเดิมของส่วนนั้น
-import { writeFile } from "node:fs/promises";
+import { appendFile, writeFile } from "node:fs/promises";
 import { parse, merge } from "./news.mjs";
 
 const CHAINS = ["Ethereum", "Tron", "Solana", "BSC", "Hyperliquid L1", "Base", "Arbitrum", "Robinhood Chain", "Polygon"];
@@ -64,8 +64,16 @@ await part("price", async () => {
 const feeds = {}, got = (await Promise.all(FEEDS.map(async ([n, u]) => {
   try { const l = parse(await get(u, "text", 2), n); if (!l.length) throw new Error("ไม่มีข่าว"); feeds[n] = "ok"; return l; } catch (e) { feeds[n] = e.message; log.push(`ข่าว ${n}: ${e.message}`); return []; }
 }))).flat();
-const news = { updated: got.length ? now : wasNews?.updated || 0, feeds, items: merge([...got, ...(wasNews?.items || [])]) };
+// คำแปลไทยที่ทำไว้แล้วในรอบก่อนใช้ต่อได้เลย ข่าวใหม่ส่งต่อให้ scripts/translate.mjs
+const done = new Map((wasNews?.items || []).map(i => [i.url, i]));
+for (const i of got) { const w = done.get(i.url); if (w?.th && w.title === i.title) i.th = w.th; if (w?.tried) i.tried = w.tried; }
+const items = merge([...got, ...(wasNews?.items || [])]);
+const todo = items.filter(i => !i.th && (i.tried || 0) < 2 && !/[\u0E00-\u0E7F]{4}/.test(i.title)).slice(0, 24).map(i => ({ url: i.url, title: i.title, desc: i.desc || "" }));
+for (const i of items) delete i.desc; // ไม่เผยแพร่เนื้อหาจากต้นฉบับ เก็บแค่หัวข้อกับลิงก์
+const news = { updated: got.length ? now : wasNews?.updated || 0, feeds, items };
 
 if (!D.live && !Object.keys(D.dx).length && !Object.keys(D.tv).length) { console.error("ดึงข้อมูลไม่ได้เลย\n" + log.join("\n")); process.exit(1); }
 await writeFile(new URL("data.json", OUT), JSON.stringify(D)); await writeFile(new URL("news.json", OUT), JSON.stringify(news));
-console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${2 + CHAINS.length * 2} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว` + (log.length ? "\n" + log.join("\n") : ""));
+await writeFile(new URL("../todo.json", import.meta.url), JSON.stringify(todo));
+if (E.GITHUB_OUTPUT) await appendFile(E.GITHUB_OUTPUT, `todo=${todo.length}\n`);
+console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${2 + CHAINS.length * 2} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
