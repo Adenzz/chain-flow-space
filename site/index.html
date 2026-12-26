@@ -94,7 +94,7 @@ h1{font:700 17px/1.2 var(--disp);margin:0}
 table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px}th{font-weight:400;color:var(--dim);text-align:right;padding:3px 0}th:first-child{text-align:left}td{text-align:right;font-weight:600;padding:3px 0}tr.on th:first-child{color:var(--text);font-weight:600}thead th{font-size:12.5px;border-bottom:1px solid var(--line)}
 dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-size:14px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600}
 .news{border-top:1px solid var(--line);padding-top:10px;font-size:14px}.news a{color:var(--in)}.news ul{list-style:none;margin:8px 0;padding:0}.news li{margin:0 0 10px;line-height:1.4}.news li a{display:block;color:var(--text);text-decoration-color:var(--line);text-underline-offset:3px}.news .en{display:block;font-size:12px;line-height:1.35;color:var(--dim);opacity:.85;margin-top:2px}.news li a:hover{text-decoration-color:var(--in)}
-.x{float:right;min-height:32px}
+.x{float:right;min-height:32px}.grab{display:none}
 #rail{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + var(--sb));display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
 #rail button{height:62px;text-align:left;padding:8px 10px;position:relative;overflow:hidden;min-width:0}
 #rail .n{display:flex;align-items:center;gap:7px;white-space:nowrap}
@@ -109,8 +109,12 @@ dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-
   .tag{font-size:11.5px}
   #tools{top:auto;bottom:calc(92px + var(--sb));transform:none;flex-direction:row}#zin,#zout{display:none!important}#opt{top:auto;bottom:calc(144px + var(--sb));max-height:60dvh;overflow:auto;transform:none;right:12px;width:min(250px,calc(100vw - 80px))}
   #rail{display:flex;overflow-x:auto;left:0;right:0;padding:0 12px;scrollbar-width:none}#rail button{flex:0 0 118px}
-  #detail{left:0;right:0;width:auto;top:auto;bottom:calc(86px + var(--sb));max-height:44dvh;padding:14px 16px;transform:translateY(30px);transition:opacity .3s,transform .4s,visibility 0s .4s}
-  .focused #detail{transform:none;transition:opacity .4s .5s,transform .4s .5s}
+  #detail{left:0;right:0;width:auto;top:auto;bottom:calc(86px + var(--sb));height:var(--sh,42dvh);max-height:none;padding:0 16px 14px;transform:translateY(30px);transition:opacity .3s,transform .4s,height .32s cubic-bezier(.2,.8,.25,1),visibility 0s .4s;overscroll-behavior:contain}
+  .focused #detail{transform:none;transition:opacity .4s .5s,transform .4s .5s,height .32s cubic-bezier(.2,.8,.25,1)}
+  #detail.dragging{transition:none!important}
+  .hd{position:sticky;top:0;z-index:2;margin:0 -16px;padding:20px 16px 10px;background:#070b1b;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .grab{display:block;position:absolute;left:50%;top:0;width:96px;height:20px;min-height:0;margin-left:-48px;padding:0;border:0;background:none;cursor:grab}.grab::before{content:"";position:absolute;left:26px;right:26px;top:8px;height:4px;border-radius:2px;background:#8b97c2}
+  #detail .hd .name{font-size:20px}
   .focused #tools{display:none}.big{font-size:32px;margin-top:6px}dl{margin:8px 0}
 }
 @media(min-width:861px) and (max-width:1150px){#rail button{padding:8px 7px;font-size:12.5px}#rail .v{font-size:14px}}
@@ -234,6 +238,21 @@ function appsHTML(c){
   ${has?"":`<div class="note">ตัวเลขผู้ใช้และเทรนด์มีเฉพาะบนเว็บ adenzz.github.io/chain-flow-space</div>`}${show.map(card).join("")}
   <div class="note">ผู้ใช้นับจากจำนวนกระเป๋า หนึ่งคนอาจมีหลายกระเป๋าหรือเป็นบอต ข้อมูลจาก DefiLlama เป็นข้อมูลแนะนำให้รู้จัก ไม่ใช่คำแนะนำให้ใช้หรือลงทุน ตรวจชื่อโดเมนก่อนเชื่อมกระเป๋าทุกครั้ง</div>`;
 }
+// แผงเลื่อนขึ้นลงบนจอแคบ: ย่อ / ครึ่ง / เต็ม
+const sheet={snap:1,h:0,drag:null,on:()=>innerWidth<=860,
+  sizes(){const H=innerHeight,t=$("top");return[78,Math.round(H*.42),Math.max(Math.round(H*.5),H-86-(t.offsetTop+t.offsetHeight)-10)]},
+  set(h,anim=true){this.h=h;const d=$("detail");d.classList.toggle("dragging",!anim);d.style.setProperty("--sh",h+"px")},
+  go(n){this.snap=Math.max(0,Math.min(2,n));this.set(this.sizes()[this.snap]);const g=$("grab");if(g)g.setAttribute("aria-expanded",this.snap>0)},
+  init(){const d=$("detail");
+    d.addEventListener("pointerdown",e=>{if(!this.on()||e.button||!e.target.closest(".hd")||e.target.closest("#back"))return;this.drag={y:e.clientY,h:this.h,t:performance.now(),ly:e.clientY,v:0,m:0};d.setPointerCapture(e.pointerId)});
+    d.addEventListener("pointermove",e=>{const g=this.drag;if(!g)return;const n=performance.now(),s=this.sizes();g.v=.7*g.v+.3*(g.ly-e.clientY)/Math.max(1,n-g.t);g.t=n;g.ly=e.clientY;g.m=Math.max(g.m,Math.abs(e.clientY-g.y));if(g.m>4)this.set(Math.max(s[0]-14,Math.min(s[2],g.h+g.y-e.clientY)),false)});
+    const end=e=>{const g=this.drag;if(!g)return;this.drag=null;if(g.m<=4){if(e.type==="pointerup")this.go(this.snap===0?1:0);return}
+      const s=this.sizes(),v=performance.now()-g.t>90?0:g.v;if(Math.abs(v)>.45){const up=v>0,c=s.findIndex((x,i)=>up?x>this.h+4:x>=this.h-4);this.go(up?(c<0?2:c):Math.max(0,(c<0?3:c)-1))}else this.go(s.reduce((b,x,i)=>Math.abs(x-this.h)<Math.abs(s[b]-this.h)?i:b,0))};
+    d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end);
+    d.addEventListener("click",e=>{if(e.target.id==="grab"&&e.detail===0)this.go(this.snap===0?1:0)});
+    addEventListener("resize",()=>this.go(this.snap));this.go(1)},
+  // ขอบบนและล่างของพื้นที่ภาพที่มองเห็น
+  view(){const t=$("top");return[t.offsetTop+t.offsetHeight,innerHeight-86-this.h]}};
 function openZone(z){tab="apps";zoneSel=z||null;render();$("detail").scrollTop=0;if(gl)gl.zone(zoneSel)}
 // ข่าวสดจากตัวช่วยบนเครื่อง (news-helper.mjs) ถ้าไม่ได้เปิดไว้จะใช้ข่าวที่บันทึกไว้
 let NEWS=null;
@@ -255,7 +274,7 @@ function detail(c,what){
   const tr=(k,name,fn)=>`<tr class="${mode===k?"on":""}"><th scope="row">${name}</th>${R.map(r=>`<td>${fn(r)}</td>`).join("")}</tr>`;
   const sub1=mode==="flow"?`<span class="${cls(f.d)}">${pct(f.p)}</span> ใน ${RN[range]}`:mode==="trade"?`วอลลุ่ม DEX ใน ${RN[range]}`:`ฝากใน DeFi <span class="${t.p<0?"out":"in"}">${pct(t.p)}</span> ใน ${RN[range]}`;
   const old=[!live&&"เงินไหล",!liveDx[c.n]&&"เทรด",!liveTv[c.n]&&"DeFi"].filter(Boolean);
-  $("detail").innerHTML=`<button class="x" id="back">ดูทั้งระบบ</button><div class="name">${c.n}</div><div class="sub">${KIND[c.n]}</div>
+  $("detail").innerHTML=`<div class="hd"><button class="grab" id="grab" aria-label="ย่อหรือขยายแผงข้อมูล"></button><button class="x" id="back">ดูทั้งระบบ</button><div class="name">${c.n}</div><div class="sub">${zoneSel?ZONES[zoneSel].t+" "+DAPPS[c.n].filter(a=>a.z===zoneSel).length+" dApp":KIND[c.n]}</div></div>
   <div class="tabs" role="tablist"><button role="tab" data-tab="info" aria-selected="${tab==="info"}">ภาพรวม</button><button role="tab" data-tab="apps" aria-selected="${tab==="apps"}">ย่าน dApp ${DAPPS[c.n].length}</button></div>
   ${tab==="apps"?appsHTML(c):`<div class="big">${big(c)}</div><div>${sub1}</div>
   <table><thead><tr><th></th>${R.map(r=>`<th scope="col">${RN[r]}</th>`).join("")}</tr></thead><tbody>
@@ -787,16 +806,16 @@ function init3D(){
   }
 
   /* camera: overview or fly-in */
-  const cc=new T.Color(),gold=lin("#ffb52e"),sky2=lin("#58b0ff"),show={tags:true,fx:true},lead=$("lead"),lp=lead.children[0],lc=lead.children[1];let zs=1,zg=1,face=0,focus=-1,mix=0,spin=0,az=0,el=0,from=-1;const look=V3(),eye=V3(),tp=V3(),vv=V3();
+  const cc=new T.Color(),gold=lin("#ffb52e"),sky2=lin("#58b0ff"),show={tags:true,fx:true},lead=$("lead"),lp=lead.children[0],lc=lead.children[1];let zs=1,zg=1,vOff=null,vVis=1,face=0,focus=-1,mix=0,spin=0,az=0,el=0,from=-1;const look=V3(),eye=V3(),tp=V3(),vv=V3();
   const ease=x=>x*x*(3-2*x);
   function setCam(){
     const e=ease(mix),wide=Math.min(1,cam.aspect/1.75),elev=L(.80,.36,Math.min(1,Math.max(0,(cam.aspect-.7)/.8)))+(focus<0?el:0),dist=L(41,17.4,Math.max(0,(wide-.4)/.6));
     eye.set(0,Math.sin(elev)*dist*zs,Math.cos(elev)*dist*zs);look.set(0,-.25,0);
     if(isl&&zm>0){const q=isl.list.find(o=>o.z===zone);if(q)q.o.g.getWorldPosition(zlast);}const k=focus>=0?focus:from;KEY.value.set(-.52,.62,.587).applyAxisAngle(V3(0,1,0),k<0?0:face*e);
-    if(k>=0&&e>0){tp.copy(P[k].pos).applyMatrix4(sys.matrixWorld);const far=P[k].r*({"Solana":6.6,"BSC":6.4,"Arbitrum":6.4,"Tron":5.8}[CHAINS[k].n]||5.4)/Math.min(1,cam.aspect);
-      const A=az+face;vv.set(Math.sin(A)*Math.cos(.2+el),Math.sin(.2+el),Math.cos(A)*Math.cos(.2+el)).multiplyScalar(far*zs).add(tp);if(zm>0&&isl){const z=ease(zm),A2=az+face,E=.34+el,d=P[k].r*2.05*zs/Math.min(1,cam.aspect*1.05);zt.set(Math.sin(A2)*Math.cos(E),Math.sin(E),Math.cos(A2)*Math.cos(E)).multiplyScalar(d).add(zlast);vv.lerp(zt,z);tp.lerp(zlast,z)}
+    if(k>=0&&e>0){tp.copy(P[k].pos).applyMatrix4(sys.matrixWorld);const need=W<=860?H/Math.max(H*.16,vVis):0,far=P[k].r*Math.max(need*4.1,({"Solana":6.6,"BSC":6.4,"Arbitrum":6.4,"Tron":5.8}[CHAINS[k].n]||5.4)/Math.min(1,cam.aspect));
+      const A=az+face;vv.set(Math.sin(A)*Math.cos(.2+el),Math.sin(.2+el),Math.cos(A)*Math.cos(.2+el)).multiplyScalar(far*zs).add(tp);if(zm>0&&isl){const z=ease(zm),A2=az+face,E=.34+el,d=P[k].r*zs*Math.max(2.05/Math.min(1,cam.aspect*1.05),need*1.3);zt.set(Math.sin(A2)*Math.cos(E),Math.sin(E),Math.cos(A2)*Math.cos(E)).multiplyScalar(d).add(zlast);vv.lerp(zt,z);tp.lerp(zlast,z)}
       eye.lerp(vv,e);look.lerp(tp,e)}
-    const nar=W<=860;cam.setViewOffset(W,H,nar?0:e*Math.min(210,W*.15),nar?L(-H*.03,H*.17,e):0,W,H);cam.position.copy(eye);cam.lookAt(look);cam.updateMatrixWorld();
+    const nar=W<=860;cam.setViewOffset(W,H,nar?0:e*Math.min(210,W*.15),nar?L(-H*.03,vOff||0,e):0,W,H);cam.position.copy(eye);cam.lookAt(look);cam.updateMatrixWorld();
   }
   function frame(t,dt){
     uT.value=t;zs=still||!dt?zg:zs+(zg-zs)*Math.min(1,dt*6);
@@ -810,6 +829,7 @@ function init3D(){
       vv.copy(p.pos);const l=vv.length();p.u.uB.value.copy(vv).multiplyScalar(Math.max(.3,(l-p.r*.86)/l))});
     if(isl){const p=P[isl.i],grow=still||!dt?1:ease(Math.max(0,Math.min(1,(mix-.45)/.5)));isl.g.scale.setScalar(p.r);isl.g.rotation.y=face-spin;const L2=W<=860?PP:PL;
       isl.list.forEach((q,n)=>{const[x,y]=L2[q.k];q.o.g.position.set(x,y+.025*Math.sin(t*.7+n*2),.62);q.o.g.scale.setScalar(.3*Math.max(.001,grow));q.o.g.rotation.y=Math.sin(t*.12+n)*.35+(q.z===zone?t*.12:0);q.o.up(t)});isl.g.visible=mix>.4;isl.g.updateMatrixWorld(true)}
+    if(W<=860){const[a,b]=sheet.view(),o=H/2-(a+Math.max(b,a+H*.16))/2,v=b-a,k=still||!dt||vOff===null?1:Math.min(1,dt*9);vOff=(vOff??o)+(o-(vOff??o))*k;vVis+=(v-vVis)*k}
     uFade.value=ease(zm);setCam();hole.quaternion.copy(cam.quaternion);
     billboards.forEach(b=>{b.parent.getWorldQuaternion(b.quaternion).invert().multiply(cam.quaternion)});
     compose();
@@ -936,6 +956,7 @@ $("full").onclick=()=>{(document.fullscreenElement?document.exitFullscreen():doc
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("opt").hidden)opt(false);else if(zoneSel)openZone(null);else if(sel>=0)go(-1)}
   if("123".includes(e.key)&&!e.metaKey&&!e.ctrlKey)$("modes").children[e.key-1].click();
   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const o=order(),k=o.indexOf(sel),d=e.key==="ArrowRight"?1:-1,n=o.length;go(o[sel<0?0:(k+d+n)%n])}});
+sheet.init();
 try{gl=init3D()}catch(e){console.error(e);const p=document.createElement("p");p.style.cssText="position:absolute;inset:40% 20px auto;text-align:center";p.textContent="เปิดภาพ 3D ไม่ได้ ต้องต่ออินเทอร์เน็ตและใช้เบราว์เซอร์ที่รองรับ WebGL 2 ดูตัวเลขจากแถบด้านล่างแทนได้";$("stage").replaceChildren(p)}
 render();load().then(loadNews);
 // คำแนะนำครั้งแรก
