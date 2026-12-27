@@ -13,6 +13,8 @@ const FEEDS = process.env.CF_FEEDS ? JSON.parse(process.env.CF_FEEDS) : [
   ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"],
   ["Siam Blockchain", "https://siamblockchain.com/feed/"],
 ];
+const MEME_CATS = ["Launchpad", "Telegram Bot", "Trading App"];
+const MEME_COINS = { "Solana": "solana-meme-coins", "BSC": "four-meme-ecosystem", "Base": "base-meme-coins", "Robinhood Chain": "robinhood-chain-meme", "Tron": "tron-meme" };
 const E = process.env, LL = E.CF_LLAMA || "https://api.llama.fi", ST = E.CF_STABLE || "https://stablecoins.llama.fi", CG = E.CF_GECKO || "https://api.coingecko.com";
 const OLD = (E.SITE_URL || "").replace(/\/?$/, "/"), OUT = new URL("../site/", import.meta.url);
 
@@ -29,7 +31,7 @@ async function get(url, as = "json", tries = 3) {
 const num = (...v) => v.every(Number.isFinite), log = [];
 const old = async f => { if (!E.SITE_URL) return null; try { return await get(OLD + f + "?" + Date.now(), "json", 2); } catch { return null; } };
 const [was, wasNews] = await Promise.all([old("data.json"), old("news.json")]);
-const now = Date.now(), DX = {}, D = { apps: { ...was?.apps }, updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, tv: { ...was?.tv }, prices: { ...was?.prices } };
+const now = Date.now(), DX = {}, D = { apps: { ...was?.apps }, updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, meme: { apps: { ...was?.meme?.apps }, coins: { ...was?.meme?.coins } }, tv: { ...was?.tv }, prices: { ...was?.prices } };
 const part = async (name, f) => { try { await f(); D.at[name] = now; } catch (e) { log.push(`${name}: ${e.message}`); } };
 
 await part("flow", async () => {
@@ -63,6 +65,13 @@ await part("protocols", async () => { PROT = await get(LL + "/protocols"); if (!
 if (PROT) for (const c of CHAINS) await part("apps " + c, async () => {
   const id = encodeURIComponent(c), key = c === "BSC" ? "Binance" : c;
   const [F, U] = await Promise.all(["fees", "active-users"].map(k => get(`${LL}/overview/${k}/${id}${Q}`).then(x => x.protocols || []).catch(e => { log.push(`${k} ${c}: ${e.message}`); return []; })));
+  // แอปมีม = แท่นออกเหรียญและบอตเทรด นับจากค่าธรรมเนียมที่ผู้ใช้จ่ายบนเชนนี้
+  if (F.length) {
+    const M = F.filter(p => MEME_CATS.includes(p.category) || p.displayName === "pump.fun Mobile App");
+    const tot = k => M.reduce((s, p) => s + (Number(p[k]) || 0), 0), w = tot("total7d"), prev = tot("total14dto7d");
+    D.meme.apps[c] = { at: now, d: Math.round(tot("total24h")), w: Math.round(w), t: prev > 0 ? +((w / prev - 1) * 100).toFixed(1) : null,
+      top: M.filter(p => p.total24h >= 1000).sort((a, b) => b.total24h - a.total24h).slice(0, 3).map(p => [p.displayName || p.name, Math.round(p.total24h)]) };
+  }
   const pick = (l, n) => l.filter(p => n.includes(p.displayName) || n.includes(p.name)), sum = (l, f) => l.reduce((s, p) => s + (Number(f(p)) || 0), 0), out = {};
   const week = l => { const a = sum(l, p => p.total7d), b = sum(l, p => p.total14dto7d); return b > 0 && a > 0 ? +((a / b - 1) * 100).toFixed(1) : null; };
   for (const a of R[c]) {
@@ -76,6 +85,15 @@ if (PROT) for (const c of CHAINS) await part("apps " + c, async () => {
     out[a.n] = m;
   }
   if (!Object.values(out).some(m => m.t)) throw new Error("ไม่มีตัวเลข"); D.apps[c] = out;
+});
+// หมวดเหรียญมีมของ CoinGecko มีเฉพาะบางเชน (BSC มีแค่เหรียญจาก Four.meme)
+await part("meme coins", async () => {
+  const l = await get(`${CG}/api/v3/coins/categories`), out = {};
+  for (const [c, id] of Object.entries(MEME_COINS)) {
+    const x = l.find(y => y.id === id);
+    if (x && x.market_cap > 0 && num(x.market_cap_change_24h, x.volume_24h)) out[c] = { mc: Math.round(x.market_cap), p: +x.market_cap_change_24h.toFixed(2), v: Math.round(x.volume_24h) };
+  }
+  if (!Object.keys(out).length) throw new Error("ว่าง"); D.meme.coins = out;
 });
 await part("price", async () => {
   const p = await get(`${CG}/api/v3/simple/price?vs_currencies=usd&include_market_cap=true&ids=${COINS.join(",")}`), out = {};
@@ -97,4 +115,4 @@ if (!D.live && !Object.keys(D.dx).length && !Object.keys(D.tv).length) { console
 await writeFile(new URL("data.json", OUT), JSON.stringify(D)); await writeFile(new URL("news.json", OUT), JSON.stringify(news));
 await writeFile(new URL("../todo.json", import.meta.url), JSON.stringify(todo));
 if (E.GITHUB_OUTPUT) await appendFile(E.GITHUB_OUTPUT, `todo=${todo.length}\n`);
-console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${3 + CHAINS.length * 3} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
+console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${4 + CHAINS.length * 3} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
