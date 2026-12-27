@@ -59,14 +59,16 @@ h1{display:flex;align-items:center;gap:9px}h1 svg{width:22px;height:22px;fill:no
   <div>
     <h1><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5C17 6 17.5 9 15.6 12"/></svg>Chain Flow Space</h1>
     <div class="sub" id="status" role="status"></div>
+    <div class="seg" id="view" role="group" aria-label="มุมมอง" data-ena="View"><button id="vsys" aria-pressed="true">ทั้งระบบ</button><button id="vpl" aria-pressed="false">ดาว</button></div>
     <div id="head"></div>
   </div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="โหมด" data-ena="Mode" id="modes">
       <button data-mode="flow" aria-pressed="true" data-en="Money flow">เงินไหล</button>
       <button data-mode="trade" aria-pressed="false" data-en="DEX volume">เทรด DEX</button>
-      <button data-mode="defi" aria-pressed="false" data-en="DeFi deposits">ฝาก DeFi</button></div>
-    <div class="seg" role="group" aria-label="ช่วงเวลา" data-ena="Period">
+      <button data-mode="defi" aria-pressed="false" data-en="DeFi deposits">ฝาก DeFi</button>
+      <button data-mode="meme" aria-pressed="false" data-en="Memes">มีมคอย</button></div>
+    <div class="seg" role="group" aria-label="ช่วงเวลา" data-ena="Period" id="ranges">
       <button data-range="d" aria-pressed="false" disabled title="ต้องใช้ข้อมูลสด">24 ชม.</button>
       <button data-range="w" aria-pressed="true">7 วัน</button>
       <button data-range="m" aria-pressed="false">30 วัน</button></div>
@@ -148,6 +150,21 @@ dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-
 </style>
 <div id="zones"></div>
 <nav id="shops" hidden aria-label="dApp"></nav>
+<style>
+#view{display:inline-flex;margin-top:10px;text-shadow:none}#view button{min-width:104px}#view button[aria-pressed=true]{background:var(--text);color:#0a1029}
+#board{position:fixed;right:calc(var(--pad) + 60px);top:50%;transform:translateY(-50%);width:392px;max-height:calc(100dvh - 210px);overflow:auto;padding:16px 18px;background:rgba(10,15,36,.92);border:1px solid var(--line);border-radius:22px;scrollbar-width:thin;backdrop-filter:blur(16px)}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px}#board .warn{margin:10px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;text-align:left;padding:10px 11px;border-radius:14px;background:var(--fill);border:1px solid transparent;height:auto;line-height:1.35}.ans>span{font-size:12px;color:var(--dim);font-weight:500}.ans b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 15px/1.3 var(--disp)}.ans em{font-style:normal}.ans small{font-size:11.5px;color:var(--dim);font-weight:400}.ans:hover{border-color:var(--c,transparent)}
+#board table{font-size:13px}#board thead th{font-size:11.5px}#board tbody tr{cursor:pointer}#board tbody tr:hover{background:var(--fill)}#board tbody th{display:flex;align-items:center;gap:7px;color:var(--text);padding:7px 0;white-space:nowrap}#board td{white-space:nowrap}
+#tofun{width:100%;margin:2px 0}
+@media(max-width:860px){
+  #board{left:8px;right:8px;width:auto;top:auto;transform:none;bottom:calc(86px + var(--sb));max-height:48dvh;background:rgba(9,14,33,.96);backdrop-filter:none;padding:12px 14px;scrollbar-width:none}
+  body.meme #tools,body.meme #opt{display:none}
+  #view{margin-top:8px}
+}
+</style>
+<section id="board" hidden aria-label="Memecoins"></section>
 <div id="detail" aria-live="polite"></div>
 <div id="rail"></div>
 <style>#hint{position:fixed;left:50%;bottom:calc(104px + var(--sb));transform:translateX(-50%);max-width:calc(100vw - 24px);width:max-content;height:auto;padding:10px 16px;font:600 14.5px/1.45 "Anuphan",sans-serif;background:var(--text);color:#0a1029;border-radius:20px;z-index:6}#opt a{color:var(--in)}@media(max-width:860px){#hint{bottom:calc(154px + var(--sb))}}</style>
@@ -187,7 +204,7 @@ const KINDS={"Ethereum":["ดาวผลึกคริสตัลยักษ
 const NEWS_EN={"Ethereum":"Supply still rose over 30 days and USDC on the chain grew. No news found that explains this 7-day window","Tron":"GSR: USDT on Tron fell about $1.8B in the week to 21 Dec, and Tether burned 2.5B from its treasury on 17 Dec (treasury stock, no reason given)","Solana":"Over 30 days USDC fell about $1.15B while SoFiUSD and USDGO grew. The article gives no cause","Base":"A post covering the period to 18 Dec attributes part of the inflow to BRLV (Brazilian real) and USDC. Different window from this figure","Robinhood Chain":"TokenPost: about $29.8M net of stablecoins and ETH flowed in on 21 Dec alone, although the 7-day total is still negative"};
 let RN={};const RI={d:0,w:1,m:2};
 const setRN=()=>RN={d:t2("24 ชม.","24h"),w:t2("7 วัน","7 days"),m:t2("30 วัน","30 days")};setRN();
-let mode="flow",coin="total",range="w",live=null,liveDx={},liveTv={},prices={},sel=-1,sizeBy="mc",gl=null;
+let mode="flow",coin="total",range="w",live=null,liveDx={},liveTv={},prices={},sel=-1,sizeBy="mc",gl=null,MEME=null,last=-1,boardOpen=true;
 const $=i=>document.getElementById(i);
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const usd=a=>"$"+(a>=1e9?(a/1e9).toFixed(2)+"B":(a/1e6).toFixed(1)+"M");
@@ -205,33 +222,37 @@ function flow(c,r=range){
 // วอลลุ่ม DEX และ TVL
 const dex=(c,r=range)=>(liveDx[c.n]||SAVED[c.n].dx)[RI[r]];
 function tvl(c,r=range){const t=liveTv[c.n]||SAVED[c.n].tv,p=t[RI[r]+1];return{v:t[0],p,d:t[0]-t[0]/(1+p/100)}}
-const raw1=c=>mode==="flow"?flow(c).d:mode==="trade"?dex(c):tvl(c).v;
+const memeA=c=>MEME?.apps?.[c.n],memeK=c=>MEME?.coins?.[c.n];
+const cash=v=>v>=1e6?usd(v):v>=1e3?"$"+(v/1e3).toFixed(v>=1e4?0:1)+"K":"$"+Math.round(v);
+const raw1=c=>mode==="meme"?memeA(c)?.d||0:mode==="flow"?flow(c).d:mode==="trade"?dex(c):tvl(c).v;
 const strength=d=>Math.abs(d)<5e4?.03:Math.max(.12,Math.min(1,(Math.log10(Math.abs(d)+1)-6.6)/2.7));
 // ระดับความแรงของเอฟเฟกต์: k ความเข้ม, s ทิศ, sp ความเร็ว
 function flowLvl(c){const v=flow(c);return!v||Math.abs(v.d)<5e4?{k:0,s:1,sp:1}:{k:strength(v.d),s:v.d<0?-1:1,sp:.7+1.6*Math.min(1,Math.abs(v.p)/8)}}
 function lvl(c){
   if(mode==="flow"){const w=flowLvl(c);return{...w,k:w.k||.03}}
+  if(mode==="meme"){const mx=Math.max(1,...CHAINS.map(raw1)),v=raw1(c),k=v>0?Math.max(.06,1-Math.log10(mx/v)/3):.03;return{k,s:1,sp:.8+2*k}}
   const mx=Math.max(...CHAINS.map(raw1)),k=Math.max(.1,1-Math.log10(mx/raw1(c))/2);return{k,s:1,sp:mode==="trade"?.8+2*k:1};
 }
-const big=c=>mode==="flow"?`<span class="${cls(raw1(c))}">${money(raw1(c))}</span>`:`<span class="${mode}">${usd(raw1(c))}</span>`;
+const big=c=>mode==="meme"?`<span class="trade">${memeA(c)?cash(raw1(c)):"-"}</span>`:mode==="flow"?`<span class="${cls(raw1(c))}">${money(raw1(c))}</span>`:`<span class="${mode}">${usd(raw1(c))}</span>`;
 const label=c=>`<span>${short(c)}</span><br>${big(c)}`;
 const order=()=>CHAINS.map((c,i)=>[i,raw1(c)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
-const LEG=()=>({flow:t2(`<span class="in">เขียววิ่งเข้าดาว = เงินเพิ่ม</span><br><span class="out">ส้มวิ่งออก = เงินลด</span><br>จำนวนเส้นตามจำนวนดอลลาร์ (สเกล log) เร็วตาม % หลุมดำเป็นแค่จุดศูนย์กลางของภาพ ไม่ได้บอกว่าเงินย้ายมาจากเชนไหน`,`<span class="in">Green towards a planet = money added</span><br><span class="out">Orange away = money leaving</span><br>More lines mean more dollars (log scale), speed follows %. The black hole is only the visual centre. It does not show which chain money came from`),
+const LEG=()=>({meme:t2(`<span class="trade">พายุรอบดาว = ความคึกคักของแอปมีมคอย</span><br>นับจากค่าธรรมเนียม 24 ชม. (สเกล log) เส้นบางคือเงินสเตเบิลคอยน์ไหล`,`<span class="trade">Storm around a planet = memecoin app activity</span><br>Based on 24h fees (log scale). Thin lines show stablecoin flow`),flow:t2(`<span class="in">เขียววิ่งเข้าดาว = เงินเพิ่ม</span><br><span class="out">ส้มวิ่งออก = เงินลด</span><br>จำนวนเส้นตามจำนวนดอลลาร์ (สเกล log) เร็วตาม % หลุมดำเป็นแค่จุดศูนย์กลางของภาพ ไม่ได้บอกว่าเงินย้ายมาจากเชนไหน`,`<span class="in">Green towards a planet = money added</span><br><span class="out">Orange away = money leaving</span><br>More lines mean more dollars (log scale), speed follows %. The black hole is only the visual centre. It does not show which chain money came from`),
   trade:t2(`<span class="trade">พายุรอบดาว = วอลลุ่มเทรดบน DEX</span><br>ยิ่งเทรดมาก พายุยิ่งใหญ่ หนาแน่น และหมุนเร็ว (สเกล log) ไม่รวมฟิวเจอร์สและกระดานเทรดแบบรวมศูนย์ เส้นบางคือเงินไหลของช่วงเดียวกัน`,`<span class="trade">Storm around a planet = DEX trading volume</span><br>More trading means a bigger, denser, faster storm (log scale). Excludes futures and centralised exchanges. Thin lines show money flow for the same period`),
   defi:t2(`<span class="defi">เกราะรอบดาว = เงินฝากใน DeFi (TVL)</span><br>ยิ่งฝากมาก เกราะยิ่งสว่าง (สเกล log) TVL ขยับตามราคาเหรียญด้วย เส้นบางคือเงินไหล`,`<span class="defi">Shield around a planet = DeFi deposits (TVL)</span><br>More deposits mean a brighter shield (log scale). TVL also moves with token prices. Thin lines show money flow`)}[mode]);
 function render(){
   if(mode==="flow"&&!live&&range==="d")range="w";
   document.querySelectorAll("[data-range]").forEach(b=>{const off=mode==="flow"&&!live&&b.dataset.range==="d";b.disabled=off;b.title=off?t2("ต้องใช้ข้อมูลสด","Needs live data"):"";b.textContent=RN[b.dataset.range];b.setAttribute("aria-pressed",b.dataset.range===range)});
-  $("coins").hidden=mode!=="flow";$("leg").innerHTML=LEG()+t2(" ขนาดดาวย่อส่วนต่างให้เห็นดาวเล็ก<br><br>ข้อมูล: ",". Planet sizes are compressed so small ones stay visible<br><br>Data: ")+"<a href='https://defillama.com' target='_blank' rel='noopener'>DefiLlama</a>, <a href='https://www.coingecko.com' target='_blank' rel='noopener'>CoinGecko</a>"+t2(" ใช้ดูภาพรวมเท่านั้น ไม่ใช่คำแนะนำการลงทุน",". For overview only, not investment advice");
+  $("coins").hidden=mode!=="flow";$("ranges").hidden=mode==="meme";document.body.classList.toggle("meme",mode==="meme");viewBtns();$("leg").innerHTML=LEG()+t2(" ขนาดดาวย่อส่วนต่างให้เห็นดาวเล็ก<br><br>ข้อมูล: ",". Planet sizes are compressed so small ones stay visible<br><br>Data: ")+"<a href='https://defillama.com' target='_blank' rel='noopener'>DefiLlama</a>, <a href='https://www.coingecko.com' target='_blank' rel='noopener'>CoinGecko</a>"+t2(" ใช้ดูภาพรวมเท่านั้น ไม่ใช่คำแนะนำการลงทุน",". For overview only, not investment advice");
   const o=order(),T=CHAINS[o[0]],n=CHAINS.length,what=coin==="total"?t2("สเตเบิลคอยน์","Stablecoins"):coin,S=f=>CHAINS.reduce((s,c)=>s+f(c),0);
   let h;
   if(mode==="flow"){const s=S(c=>flow(c).d);h=(raw1(T)>=5e4?`<span class="sub">${t2("เงินเข้ามากสุดใน","Top inflow,")} ${RN[range]}</span><b>${short(T)} ${big(T)}</b>`:`<b>${t2("ไม่มีเชนไหนเงินเข้าใน","No chain had inflow,")} ${RN[range]}</b>`)+`<span class="sub">${t2(`${what} รวม ${n} เชน`,`${what}, all ${n} chains`)} <span class="${cls(s)}">${money(s)}</span></span>`}
+  else if(mode==="meme")h="";
   else if(mode==="trade")h=`<span class="sub">${t2("เทรด DEX มากสุดใน","Top DEX volume,")} ${RN[range]}</span><b>${short(T)} ${big(T)}</b><span class="sub">${t2(`รวม ${n} เชน`,`All ${n} chains`)} ${usd(S(c=>dex(c)))}</span>`;
   else{const s=S(c=>tvl(c).d),v=S(c=>tvl(c).v);h=`<span class="sub">${t2("เงินฝาก DeFi มากสุดตอนนี้","Most DeFi deposits now")}</span><b>${short(T)} ${big(T)}</b><span class="sub">${t2(`รวม ${n} เชน`,`All ${n} chains`)} ${usd(v)} <span class="${cls(s)}">${pct(s/(v-s)*100)}</span> ${t2("ใน","in")} ${RN[range]}</span>`}
-  $("head").innerHTML=h+`<span class="key"><i class="kin"></i>${t2("เส้นเข้า เงินเพิ่ม","Line in, money added")}<i class="kout"></i>${t2("เส้นออก เงินลด","Line out, money leaving")}</span>`;
+  $("head").innerHTML=mode==="meme"?"":h+`<span class="key"><i class="kin"></i>${t2("เส้นเข้า เงินเพิ่ม","Line in, money added")}<i class="kout"></i>${t2("เส้นออก เงินลด","Line out, money leaving")}</span>`;
   const K=CHAINS.map(c=>lvl(c).k),mx=Math.max(...K);
   $("rail").innerHTML=o.map(i=>{const c=CHAINS[i],col=mode==="flow"?(raw1(c)<0?"out":"in"):mode;return`<button data-i="${i}" aria-pressed="${i===sel}" style="--c:${c.col}"><span class="n"><span class="dot"></span>${short(c)}</span><span class="v">${big(c)}</span><i><u style="width:${K[i]/mx*100}%;background:var(--${col})"></u></i></button>`}).join("");
-  if(sel>=0)detail(CHAINS[sel],what);shops();
+  if(sel>=0)detail(CHAINS[sel],what);shops();board();
   if(gl)gl.sync();
 }
 // ย่าน dApp
@@ -303,9 +324,9 @@ function detail(c,what){
   const tr=(k,name,fn)=>`<tr class="${mode===k?"on":""}"><th scope="row">${name}</th>${R.map(r=>`<td>${fn(r)}</td>`).join("")}</tr>`;
   const sub1=mode==="flow"?`<span class="${cls(f.d)}">${pct(f.p)}</span> ${t2("ใน","in")} ${RN[range]}`:mode==="trade"?`${t2("วอลลุ่ม DEX ใน","DEX volume,")} ${RN[range]}`:`${t2("ฝากใน DeFi","in DeFi,")} <span class="${t.p<0?"out":"in"}">${pct(t.p)}</span> ${t2("ใน","in")} ${RN[range]}`;
   const old=[!live&&t2("เงินไหล","flow"),!liveDx[c.n]&&t2("เทรด","trading"),!liveTv[c.n]&&"DeFi"].filter(Boolean);
-  $("detail").innerHTML=`<div class="hd"><button class="grab" id="grab" aria-label="${t2("ย่อหรือขยายแผงข้อมูล","Collapse or expand the panel")}"></button><button class="x" id="back"></button><div class="name">${c.n}</div><div class="sub">${zoneSel?ZONES[zoneSel].t+" "+DAPPS[c.n].filter(a=>a.z===zoneSel).length+t2(" dApp",DAPPS[c.n].filter(a=>a.z===zoneSel).length>1?" dApps":" dApp"):t2(...KINDS[c.n])}</div></div>
+  $("detail").innerHTML=`<div class="hd"><button class="grab" id="grab" aria-label="${t2("ย่อหรือขยายแผงข้อมูล","Collapse or expand the panel")}"></button><div class="name">${c.n}</div><div class="sub">${zoneSel?ZONES[zoneSel].t+" "+DAPPS[c.n].filter(a=>a.z===zoneSel).length+t2(" dApp",DAPPS[c.n].filter(a=>a.z===zoneSel).length>1?" dApps":" dApp"):t2(...KINDS[c.n])}</div></div>
   <div class="tabs" role="tablist"><button role="tab" data-tab="info" aria-selected="${tab==="info"}">${t2("ภาพรวม","Overview")}</button><button role="tab" data-tab="apps" aria-selected="${tab==="apps"}">${t2("ย่าน dApp","dApps")} ${DAPPS[c.n].length}</button></div>
-  ${tab==="apps"?appsHTML(c):`<div class="big">${big(c)}</div><div>${sub1}</div>
+  ${tab==="apps"?appsHTML(c):`${mode==="meme"?memeBlock(c):`<div class="big">${big(c)}</div><div>${sub1}</div>`}
   <table><thead><tr><th></th>${R.map(r=>`<th scope="col">${RN[r]}</th>`).join("")}</tr></thead><tbody>
   ${tr("flow",t2("เงินไหล","Money flow"),r=>{const x=flow(c,r);return x?`<span class="${cls(x.d)}">${money(x.d)}</span>`:`<span title="${t2("ต้องใช้ข้อมูลสด","Needs live data")}">-</span>`})}
   ${tr("trade",t2("เทรด DEX","DEX volume"),r=>usd(dex(c,r)))}
@@ -315,9 +336,42 @@ function detail(c,what){
   <div class="news">${newsHTML(c)}</div>`}`;
   $("detail").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==="info")zoneSel=null;render();$("detail").scrollTop=0;if(gl)gl.zone(zoneSel)});
   $("detail").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>openZone(b.dataset.z));
-  $("detail").scrollTop=keep;$("back").textContent=zoneSel?t2("ดูทั้งดาว","Whole planet"):t2("ดูทั้งระบบ","Whole system");$("back").onclick=()=>zoneSel?openZone(null):go(-1);
+  $("detail").scrollTop=keep;const fun=$("tofun");if(fun)fun.onclick=()=>openZone("fun");
 }
-function go(i){if(i!==sel){zoneSel=null;tab="info"}sel=i;document.body.classList.toggle("focused",i>=0);render();if(gl)gl.focus(i);
+// ปุ่มแยก: ดูทั้งระบบ / ดูดาว
+function viewBtns(){const c=CHAINS[sel>=0?sel:last>=0?last:order()[0]];
+  $("vsys").textContent=t2("ทั้งระบบ","Whole system");$("vsys").setAttribute("aria-pressed",sel<0);
+  $("vpl").textContent=t2("ดาว ","Planet ")+short(c);$("vpl").setAttribute("aria-pressed",sel>=0&&!zoneSel);
+  $("vsys").onclick=()=>{if(sel>=0)go(-1)};$("vpl").onclick=()=>{if(sel<0)go(CHAINS.indexOf(c));else if(zoneSel)openZone(null)}}
+// กระดานมีมคอย
+const mcDiff=c=>{const k=memeK(c);return k?k.mc-k.mc/(1+k.p/100):null};
+const signed=v=>(v<0?"-":"+")+cash(Math.abs(v));
+const heat=t=>t==null?"":`<span class="tr ${t>=5?"up":t<=-5?"down":"flat"}">${t>0?"+":""}${t.toFixed(0)}%</span>`;
+function memeAnswers(){
+  const has=CHAINS.filter(c=>memeA(c)),coin=CHAINS.filter(c=>memeK(c)),top=(l,f)=>l.reduce((b,c)=>!b||f(c)>f(b)?c:b,null);
+  const busy=top(has,c=>memeA(c).d),vol=top(coin,c=>memeK(c).v),up=top(coin.filter(c=>mcDiff(c)>0),mcDiff),down=top(coin.filter(c=>mcDiff(c)<0),c=>-mcDiff(c));
+  const hot=top(has.filter(c=>memeA(c).w>=1e5&&memeA(c).t!=null),c=>memeA(c).t);
+  const card=(q,c,val,sub)=>c?`<button class="ans" data-go="${CHAINS.indexOf(c)}" style="--c:${c.col}"><span>${q}</span><b><i class="dot"></i>${short(c)} <em>${val}</em></b><small>${sub}</small></button>`:`<div class="ans"><span>${q}</span><b>${t2("ไม่มีเชนไหน","No chain")}</b></div>`;
+  return card(t2("เทรดมีมคึกคักสุด 24 ชม.","Busiest for memes, 24h"),busy,busy&&`<span class="trade">${cash(memeA(busy).d)}</span>`,t2("ค่าธรรมเนียมแอปมีม","meme app fees")+(vol?t2(`, วอลลุ่มเหรียญมีมสูงสุด ${short(vol)} ${cash(memeK(vol).v)}`,`. Highest meme coin volume: ${short(vol)} ${cash(memeK(vol).v)}`):""))
+    +card(t2("มูลค่าเหรียญมีมเพิ่มมากสุด 24 ชม.","Biggest meme value gain, 24h"),up,up&&`<span class="in">${signed(mcDiff(up))}</span>`,up&&pct(memeK(up).p))
+    +card(t2("มูลค่าเหรียญมีมลดมากสุด 24 ชม.","Biggest meme value drop, 24h"),down,down&&`<span class="out">${signed(mcDiff(down))}</span>`,down&&pct(memeK(down).p))
+    +card(hot&&memeA(hot).t>0?t2("เทรนด์กำลังมา","Trending up"):t2("ทุกเชนแผ่วลง ที่แผ่วน้อยสุด","All cooling. Slowest decline"),hot,hot&&heat(memeA(hot).t),t2("ค่าธรรมเนียมแอปมีม 7 วันเทียบสัปดาห์ก่อน","7-day meme app fees vs prior week"));
+}
+const MEME_NOTE=()=>t2("ค่าธรรมเนียมคือเงินที่ผู้ใช้จ่ายให้แท่นออกเหรียญและแอปเทรดมีม (DefiLlama) ใช้วัดความคึกคัก ไม่ใช่ยอดเทรดทั้งหมด มูลค่าคือ market cap หมวดมีมของ CoinGecko ที่ขยับตามราคา ไม่ใช่เงินสดไหลเข้าออกจริง * BSC นับเฉพาะเหรียญจาก Four.meme ขีด - คือไม่มีข้อมูล","Fees are what users pay launchpads and meme trading apps (DefiLlama). They show activity, not total volume. Value is CoinGecko's meme category market cap, which moves with price and is not actual cash in or out. * BSC counts Four.meme coins only. A dash means no data");
+function board(){
+  const b=$("board");b.hidden=mode!=="meme"||sel>=0;if(b.hidden)return;
+  const keep=b.scrollTop,L=order().map(i=>{const c=CHAINS[i],a=memeA(c),d=mcDiff(c);return`<tr data-go="${i}" tabindex="0" style="--c:${c.col}"><th scope="row"><i class="dot"></i>${short(c)}${c.n==="BSC"?"*":""}</th><td>${a?cash(a.d):"-"}</td><td>${a&&a.w>=1e5?heat(a.t):"-"}</td><td class="${d==null?"":d<0?"out":"in"}">${d==null?"-":signed(d)}</td></tr>`}).join("");
+  b.innerHTML=`<div class="bh"><div class="name">${t2("มีมคอย","Memecoins")}</div><button id="fold" aria-expanded="${boardOpen}">${boardOpen?t2("ย่อ","Hide"):t2("เปิด","Show")}</button></div>`+(!boardOpen?"":!MEME?`<p class="note">${t2("ข้อมูลมีมยังไม่พร้อม ดูได้บนเว็บ adenzz.github.io/chain-flow-space หลังข้อมูลรอบใหม่อัปเดต","Meme data is not ready. See adenzz.github.io/chain-flow-space after the next data update")}</p>`:
+    `<div class="warn">${ZONES.fun.w}</div><div class="answers">${memeAnswers()}</div><table><thead><tr><th>${t2("เชน","Chain")}</th><th>${t2("แอปมีม 24 ชม.","App fees 24h")}</th><th>${t2("เทรนด์ 7 วัน","7d trend")}</th><th>${t2("มูลค่า 24 ชม.","Value 24h")}</th></tr></thead><tbody>${L}</tbody></table><p class="note">${MEME_NOTE()}</p>`);
+  b.scrollTop=keep;$("fold").onclick=()=>{boardOpen=!boardOpen;board()};
+  b.querySelectorAll("[data-go]").forEach(e=>{e.onclick=()=>go(+e.dataset.go);e.onkeydown=k=>{if(k.key==="Enter")go(+e.dataset.go)}});
+}
+function memeBlock(c){
+  const a=memeA(c),k=memeK(c),row=(x,y)=>`<dt>${x}</dt><dd>${y}</dd>`,none=t2("ไม่มีข้อมูล","No data");
+  if(!MEME)return`<p class="note">${t2("ข้อมูลมีมยังไม่พร้อม","Meme data is not ready")}</p>`;
+  return`<div class="big">${big(c)}</div><div>${t2("ค่าธรรมเนียมแอปมีม 24 ชม.","Meme app fees, 24h")} ${a&&a.w>=1e5?heat(a.t):""}</div><dl>${row(t2("แอปที่คึกคักสุด","Busiest apps"),a?.top.length?a.top.map(x=>`${esc(x[0])} ${cash(x[1])}`).join("<br>"):none)}${row(t2("มูลค่าเหรียญมีม","Meme coin value")+(c.n==="BSC"?" (Four.meme)":""),k?cash(k.mc):none)}${k?row(t2("เปลี่ยน 24 ชม.","Change, 24h"),`<span class="${k.p<0?"out":"in"}">${signed(mcDiff(c))} (${pct(k.p)})</span>`)+row(t2("วอลลุ่มเหรียญมีม 24 ชม.","Meme coin volume, 24h"),cash(k.v)):""}</dl>${DAPPS[c.n].some(x=>x.z==="fun")?`<button id="tofun">${t2("ดูแอปมีมของเชนนี้","See this chain's meme apps")}</button>`:""}<p class="note">${MEME_NOTE()}</p>`;
+}
+function go(i){if(i>=0)last=i;if(i!==sel){zoneSel=null;tab="info"}sel=i;document.body.classList.toggle("focused",i>=0);render();if(gl)gl.focus(i);
   if(i>=0){$("detail").scrollTop=0;const b=$("rail").querySelector(`[data-i="${i}"]`),r=$("rail");r.scrollTo({left:b.offsetLeft-r.clientWidth/2+59,behavior:still?"auto":"smooth"})}}
 /* ---------- shaders ---------- */
 const NOISE=`
@@ -851,7 +905,7 @@ function init3D(){
     if(focus<0&&down0===null&&!still)spin+=dt*.022;
     mix=still?(focus>=0?1:0):Math.max(0,Math.min(1,mix+(focus>=0?dt:-dt)/1.5));
     zm=still||!dt?(zone&&focus>=0?1:0):Math.max(0,Math.min(1,zm+(zone&&focus>=0?dt:-dt)/1.1));sys.rotation.y=spin;{const k=focus>=0?focus:from;if(k>=0){tp.copy(P[k].pos).applyAxisAngle(V3(0,1,0),spin);face=Math.atan2(tp.x,tp.z)+(CHAINS[k].n==="Arbitrum"?1.15:.62);if(face>Math.PI)face-=2*Math.PI}else face=0}sys.updateMatrixWorld(true);
-    const ge=still||!dt?1:Math.min(1,dt*2.6);["flow","trade","defi"].forEach((m,i)=>gm.setComponent(i,gm.getComponent(i)+((mode===m?1:0)-gm.getComponent(i))*ge));
+    const ge=still||!dt?1:Math.min(1,dt*2.6);["flow","trade","defi"].forEach((m,i)=>gm.setComponent(i,gm.getComponent(i)+(((mode==="meme"?"trade":mode)===m?1:0)-gm.getComponent(i))*ge));
     P.forEach(p=>{p.r=still?p.goal:p.r+(p.goal-p.r)*Math.min(1,dt*3.5);p.s=still||!dt?p.to:p.s+(p.to-p.s)*Math.min(1,dt*3);const K=Math.abs(p.s);p.u.uK.value=K;p.f=still||!dt?p.fto:p.f+(p.fto-p.f)*Math.min(1,dt*3);p.u.uF.value=Math.abs(p.f);p.u.uD.value=p.f<0?-1:1;p.u.uPf.value=dt?p.u.uPf.value+dt*.16*p.fsp:p.u.uPf.value;p.u.uG.value=(.42+.58*gm.x)*(1-.8*uFade.value)*(P[focus>=0?focus:from]===p?1:1-.65*mix)*Math.min(1,Math.abs(p.f)*14);p.u.uL.value.copy(p.f<0?fOut:fIn);p.u.uPh.value=dt?p.u.uPh.value+dt*p.sp*Math.sign(p.s||1):t*p.sp*Math.sign(p.s||1);
       p.u.uC.value.set(0).add(cc.copy(gold).multiplyScalar(gm.y)).add(cc.copy(sky2).multiplyScalar(gm.z));p.u.uR.value=p.r;p.beam.visible=show.fx&&Math.abs(p.f)>.004;p.pts.visible=show.fx&&gm.x<.985;p.storm.visible=show.fx&&gm.y>.01;p.shield.visible=show.fx&&gm.z>.01;p.fx.uI.value=p.storm.visible&&gm.y>=gm.z?gm.y:gm.z;p.wave+=dt/1.3;p.u.uWv.value=p.wave>1.3?-9:p.f>=0?p.wave:1-p.wave;
       p.node.scale.setScalar(p.r*(1+gm.y*K*.035*Math.sin(t*(1.6+1.8*K))));p.upd(t,spin-(P[focus>=0?focus:from]===p?face:0));
@@ -956,7 +1010,7 @@ async function loadHosted(){
   try{
     const x=await getJSON("data.json?"+Math.floor(Date.now()/3e5));if(!x.updated||!x.tv)throw 0;if(hosted===x.updated&&stale())return true;
     if(x.live&&CHAINS.every(c=>x.live[c.n])){live=x.live;document.querySelectorAll("[data-coin]").forEach(b=>{b.disabled=false;b.title="";b.removeAttribute("title")})}
-    liveDx=x.dx||{};liveTv=x.tv;prices=x.prices||{};APPS=x.apps||{};hosted=x.updated;
+    liveDx=x.dx||{};MEME=x.meme||null;liveTv=x.tv;prices=x.prices||{};APPS=x.apps||{};hosted=x.updated;
     const at=Object.values(x.at||{}),low=Math.min(...at),f=v=>new Date(v).toLocaleString(LC(),Date.now()-v>72e6?{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}:{hour:"2-digit",minute:"2-digit"});
     setStatus(()=>(Date.now()-x.updated>108e5?t2("ข้อมูลค้างตั้งแต่ ","Data not updated since "):t2("ข้อมูลอัปเดต ","Data updated "))+f(x.updated)+(x.updated-low>36e5?` (${t2("บางส่วนตั้งแต่","some from")} ${f(low)})`:""),Date.now()-x.updated>108e5?"old":"ok");
     return true;
@@ -986,7 +1040,7 @@ $("reload").onclick=load;$("zin").onclick=()=>gl&&gl.zoom(.8);$("zout").onclick=
 if(!document.fullscreenEnabled)$("full").hidden=true;
 $("full").onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$("full").hidden=true})};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("opt").hidden)opt(false);else if(zoneSel)openZone(null);else if(sel>=0)go(-1)}
-  if("123".includes(e.key)&&!e.metaKey&&!e.ctrlKey)$("modes").children[e.key-1].click();
+  if("1234".includes(e.key)&&!e.metaKey&&!e.ctrlKey)$("modes").children[e.key-1].click();
   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const o=order(),k=o.indexOf(sel),d=e.key==="ArrowRight"?1:-1,n=o.length;go(o[sel<0?0:(k+d+n)%n])}});
 // สลับภาษา: ข้อความคงที่ในหน้าใช้ data-en
 function setLang(l,save){lang=l;setRN();document.documentElement.lang=l;if(save)try{localStorage.setItem("cf-lang",l)}catch(e){}
