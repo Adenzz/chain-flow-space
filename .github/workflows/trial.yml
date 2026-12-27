@@ -10,4 +10,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - run: node scripts/update.mjs
+        env: { SITE_URL: "https://adenzz.github.io/chain-flow-space/" }
       - run: node scripts/trial.mjs

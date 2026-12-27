@@ -1,5 +1,9 @@
-// ทดลอง: ดูว่า CoinGecko มีหมวดมีมคอยของเชนไหนบ้าง
-const r = await fetch("https://api.coingecko.com/api/v3/coins/categories", { headers: { "user-agent": "ChainFlowSpace/1.0 (RSS and data reader)" } });
-console.log("@@ status", r.status);
-if (r.ok) { const l = await r.json(); console.log("@@ total", l.length);
-  for (const c of l) if (/meme|pump|dog-themed|cat-themed/i.test(c.id + " " + c.name)) console.log("@@", c.id, "|", c.name, "|", Math.round(c.market_cap), "|", c.market_cap_change_24h, "|", Math.round(c.volume_24h)); }
+// ทดลอง: ดูข้อมูลมีมที่ได้จริง และหมวดของแอปใน DefiLlama
+import { readFileSync } from "node:fs";
+const D = JSON.parse(readFileSync("site/data.json"));
+console.log("@@DATA", JSON.stringify(D));
+for (const c of ["Ethereum", "Solana", "BSC", "Base"]) {
+  const x = await (await fetch(`https://api.llama.fi/overview/fees/${c}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`)).json();
+  const k = {}; for (const p of x.protocols || []) if (p.total24h > 0) (k[p.category] ||= []).push(p);
+  for (const n in k) if (/launch|bot|trading|meme|wallet|interface/i.test(n)) console.log("@@", c, "|", n, "|", k[n].sort((a, b) => b.total24h - a.total24h).slice(0, 8).map(p => `${p.displayName}=${Math.round(p.total24h / 1e3)}k`).join(", "));
+}
