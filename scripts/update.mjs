@@ -1,7 +1,7 @@
 // ดึงข้อมูลและข่าวทั้งหมด แล้วเขียน site/data.json กับ site/news.json
 // ส่วนไหนดึงไม่ได้จะใช้ค่ารอบก่อนที่อยู่บนเว็บ พร้อมเวลาเดิมของส่วนนั้น
 import { appendFile, readFile, writeFile } from "node:fs/promises";
-import { parse, merge } from "./news.mjs";
+import { parse, merge, isMeme, mentions } from "./news.mjs";
 
 const CHAINS = ["Ethereum", "Tron", "Solana", "BSC", "Hyperliquid L1", "Base", "Arbitrum", "Robinhood Chain", "Polygon"];
 const COINS = ["ethereum", "tron", "solana", "binancecoin", "hyperliquid", "arbitrum", "polygon-ecosystem-token"];
@@ -12,6 +12,9 @@ const FEEDS = process.env.CF_FEEDS ? JSON.parse(process.env.CF_FEEDS) : [
   ["CryptoSlate", "https://cryptoslate.com/feed/"],
   ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"],
   ["Siam Blockchain", "https://siamblockchain.com/feed/"],
+  ["Cointelegraph Memecoin", "https://cointelegraph.com/rss/tag/memecoin", true], // true = ทุกข่าวในฟีดเป็นเรื่องมีม
+  ["U.Today", "https://u.today/rss"],
+  ["crypto.news", "https://crypto.news/feed/"],
 ];
 const MEME_CATS = ["Launchpad", "Telegram Bot", "Trading App"];
 const MEME_COINS = { "Solana": "solana-meme-coins", "BSC": "four-meme-ecosystem", "Base": "base-meme-coins", "Robinhood Chain": "robinhood-chain-meme", "Tron": "tron-meme" };
@@ -31,7 +34,7 @@ async function get(url, as = "json", tries = 3) {
 const num = (...v) => v.every(Number.isFinite), log = [];
 const old = async f => { if (!E.SITE_URL) return null; try { return await get(OLD + f + "?" + Date.now(), "json", 2); } catch { return null; } };
 const [was, wasNews] = await Promise.all([old("data.json"), old("news.json")]);
-const now = Date.now(), DX = {}, D = { apps: { ...was?.apps }, updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, meme: { apps: { ...was?.meme?.apps }, coins: { ...was?.meme?.coins } }, tv: { ...was?.tv }, prices: { ...was?.prices } };
+const now = Date.now(), DX = {}, D = { apps: { ...was?.apps }, updated: now, at: { ...was?.at }, live: was?.live || null, dx: { ...was?.dx }, meme: { apps: { ...was?.meme?.apps }, coins: { ...was?.meme?.coins }, list: { ...was?.meme?.list } }, tv: { ...was?.tv }, prices: { ...was?.prices } };
 const part = async (name, f) => { try { await f(); D.at[name] = now; } catch (e) { log.push(`${name}: ${e.message}`); } };
 
 await part("flow", async () => {
@@ -95,19 +98,33 @@ await part("meme coins", async () => {
   }
   if (!Object.keys(out).length) throw new Error("ว่าง"); D.meme.coins = out;
 });
+// เหรียญมีมที่มีวอลลุ่มสูงสุดของแต่ละเชน (วอลลุ่มรวมทุกกระดานเทรด) เว้นจังหวะกันโดนจำกัดความถี่
+for (const [c, id] of Object.entries(MEME_COINS)) await part("coins " + c, async () => {
+  await wait(E.CF_FAST ? 10 : 5000);
+  const l = await get(`${CG}/api/v3/coins/markets?vs_currency=usd&category=${id}&order=volume_desc&per_page=5&page=1`);
+  const out = l.filter(x => x.total_volume > 0).map(x => ({ id: x.id, n: x.name, s: String(x.symbol).toUpperCase(), v: Math.round(x.total_volume), p: Number.isFinite(x.price_change_percentage_24h) ? +x.price_change_percentage_24h.toFixed(1) : null }));
+  if (!out.length) throw new Error("ว่าง"); D.meme.list[c] = out;
+});
 await part("price", async () => {
   const p = await get(`${CG}/api/v3/simple/price?vs_currencies=usd&include_market_cap=true&ids=${COINS.join(",")}`), out = {};
   for (const k in p) if (p[k].usd_market_cap) out[k] = { price: p[k].usd, mc: Math.round(p[k].usd_market_cap) };
   if (!Object.keys(out).length) throw new Error("ว่าง"); D.prices = { ...D.prices, ...out };
 });
-const feeds = {}, got = (await Promise.all(FEEDS.map(async ([n, u]) => {
-  try { const l = parse(await get(u, "text", 2), n); if (!l.length) throw new Error("ไม่มีข่าว"); feeds[n] = "ok"; return l; } catch (e) { feeds[n] = e.message; log.push(`ข่าว ${n}: ${e.message}`); return []; }
+const feeds = {}, memeUrls = new Set(), got = (await Promise.all(FEEDS.map(async ([n, u, all]) => {
+  try { const l = parse(await get(u, "text", 2), n); if (!l.length) throw new Error("ไม่มีข่าว"); feeds[n] = "ok"; if (all) for (const i of l) { i.meme = 1; memeUrls.add(i.url); } return l; } catch (e) { feeds[n] = e.message; log.push(`ข่าว ${n}: ${e.message}`); return []; }
 }))).flat();
 // คำแปลไทยที่ทำไว้แล้วในรอบก่อนใช้ต่อได้เลย ข่าวใหม่ส่งต่อให้ scripts/translate.mjs
 const done = new Map((wasNews?.items || []).map(i => [i.url, i]));
 for (const i of got) { const w = done.get(i.url); if (w?.th && w.title === i.title) i.th = w.th; if (w?.tried) i.tried = w.tried; }
 const items = merge([...got, ...(wasNews?.items || [])]);
-const todo = items.filter(i => !i.th && (i.tried || 0) < 2 && !/[\u0E00-\u0E7F]{4}/.test(i.title)).slice(0, 24).map(i => ({ url: i.url, title: i.title, desc: i.desc || "" }));
+// ติดป้ายข่าวมีม และจับคู่กับเหรียญที่วอลลุ่มเข้า
+for (const i of items) {
+  const hit = [];
+  for (const [c, l] of Object.entries(D.meme.list)) for (const x of l) if (mentions(i.title, x.n, x.s)) { hit.push(x.id); i.chains[c] ||= 2; }
+  if (hit.length) i.coins = hit; else delete i.coins;
+  if (hit.length || memeUrls.has(i.url) || isMeme(i.title)) i.meme = 1;
+}
+const todo = [...items].sort((a, b) => (b.meme || 0) - (a.meme || 0) || b.t - a.t).filter(i => !i.th && (i.tried || 0) < 2 && !/[\u0E00-\u0E7F]{4}/.test(i.title)).slice(0, 24).map(i => ({ url: i.url, title: i.title, desc: i.desc || "" }));
 for (const i of items) delete i.desc; // ไม่เผยแพร่เนื้อหาจากต้นฉบับ เก็บแค่หัวข้อกับลิงก์
 const news = { updated: got.length ? now : wasNews?.updated || 0, feeds, items };
 
@@ -115,4 +132,4 @@ if (!D.live && !Object.keys(D.dx).length && !Object.keys(D.tv).length) { console
 await writeFile(new URL("data.json", OUT), JSON.stringify(D)); await writeFile(new URL("news.json", OUT), JSON.stringify(news));
 await writeFile(new URL("../todo.json", import.meta.url), JSON.stringify(todo));
 if (E.GITHUB_OUTPUT) await appendFile(E.GITHUB_OUTPUT, `todo=${todo.length}\n`);
-console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${4 + CHAINS.length * 3} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
+console.log(`ข้อมูลสำเร็จ ${Object.values(D.at).filter(t => t === now).length}/${4 + CHAINS.length * 3 + Object.keys(MEME_COINS).length} ส่วน, ข่าว ${FEEDS.filter(f => feeds[f[0]] === "ok").length}/${FEEDS.length} สำนัก, รวม ${news.items.length} ข่าว, รอแปล ${todo.length}` + (log.length ? "\n" + log.join("\n") : ""));
