@@ -7,7 +7,21 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: node scripts/trial.mjs
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - id: data
+        run: node scripts/update.mjs
+        env: { SITE_URL: "https://adenzz.github.io/chain-flow-space/" }
+      - if: steps.data.outputs.todo != '0'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama list >/dev/null 2>&1 || (nohup ollama serve >/tmp/ollama.log 2>&1 &)
+          for i in $(seq 40); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 1; done
+          ollama pull gemma4:e4b 2>&1 | tail -1
+          node scripts/translate.mjs
+      - run: node -e 'const f=require("fs");for(const n of ["data","news"])console.log("@@"+n,f.readFileSync("site/"+n+".json","utf8"))'
