@@ -1,4 +1,15 @@
 // อ่าน RSS และจับคู่ข่าวกับเชน
+// หัวข้อที่เป็นเรื่องมีมคอย ส่วนบทวิเคราะห์ราคาตัดออกเพราะไม่ได้บอกว่าเกิดอะไรขึ้น
+const MEME = /meme[\s-]?coins?|\bmemes?\b|pump\.fun|pumpswap|four\.meme|dogecoin|\bDOGE\b|shiba|\bSHIB\b|\bPEPE\b|\bBONK\b|dogwifhat|pudgy|\bPENGU\b|มีมคอย|เหรียญมีม/i;
+const NOISE = /price (analysis|prediction|forecast|outlook)|golden cross|sell walls?|burn rate|\bbulls?\b/i;
+export const isMeme = title => MEME.test(title) && !NOISE.test(title);
+// ข่าวพูดถึงเหรียญไหน: ตัวย่อต้องพิมพ์ใหญ่ หรือชื่อเต็มที่ยาวพอจะไม่ซ้ำกับคำทั่วไป
+const COMMON = /^(comedian|degen|noice|official trump|trump|sundog|tutorial|brett|test)$/i;
+export function mentions(title, name, symbol) {
+  const q = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), sym = symbol.toUpperCase();
+  if (sym.length >= 3 && !["BAN", "CAT", "DOG", "TRUMP", "AI", "BULL", "TEST", "TUT"].includes(sym) && new RegExp(`(^|[^A-Za-z0-9])\\$?${q(sym)}($|[^A-Za-z0-9])`).test(title)) return true;
+  return name.length >= 5 && !COMMON.test(name) && new RegExp(`\\b${q(name)}\\b`, "i").test(title);
+}
 const KEEP = 31 * 864e5;
 
 // คำที่ใช้จับคู่ข่าวกับเชน (ตัวพิมพ์ใหญ่เล็กมีผลเมื่อไม่มี i ท้ายสุด)
@@ -39,7 +50,7 @@ export function parse(xml, source, now = Date.now()) {
 // รวมข่าวใหม่กับข่าวเดิม ตัดข่าวซ้ำและข่าวเก่ากว่า 31 วัน
 export function merge(list) {
   const seen = new Set(), key = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-  return list.filter(i => i.t > Date.now() - KEEP && Object.keys(i.chains).length).sort((a, b) => b.t - a.t).filter(i => {
+  return list.filter(i => i.t > Date.now() - KEEP && (Object.keys(i.chains).length || i.meme || isMeme(i.title))).sort((a, b) => b.t - a.t).filter(i => {
     const k = key(i.title); if (seen.has(i.url) || seen.has(k)) return false; seen.add(i.url); seen.add(k); return true;
   }).slice(0, 1500);
 }
