@@ -36,14 +36,17 @@ const pc = (v, n = 1) => v == null ? "ไม่มีข้อมูล" : (v >=
 const nm = c => c === "Hyperliquid L1" ? "Hyperliquid" : c === "BSC" ? "BNB Chain" : c;
 const times = v => v == null ? "ไม่มีข้อมูล" : v.toFixed(1) + " เท่า";
 
+// เชนที่ขึ้นบนสุด: เงินเข้ามากสุดเสมอ ตามด้วยเชนที่ผิดปกติ รวมไม่เกิน 3
+export const pick = sorted => [...new Set([...(sorted[0]?.d > 0 ? [sorted[0]] : []), ...sorted.filter(r => r.big).sort((a, b) => b.x30 - a.x30)])].slice(0, 3);
+
 export function message(rows, apps, missing, when = new Date()) {
   const day = when.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric" });
   const sorted = [...rows].sort((a, b) => b.d - a.d);
-  const focus = sorted.filter(r => r.big);
-  if (!focus.length && sorted[0]?.d > 0) focus.push(sorted[0]);
+  const focus = pick(sorted);
   const out = [`📡 Chain Flow Space — ${day}`, "เงิน stablecoin เข้า/ออกแต่ละเชน (24 ชม.ล่าสุด)", ""];
-  for (const r of focus.slice(0, 3)) {
-    out.push(`${r.d >= 0 ? "🟢" : "🔴"} ${nm(r.c)}: เงิน${r.d >= 0 ? "เข้า" : "ออก"}${r.big ? "แรงผิดปกติ" : "มากสุดวันนี้"}`);
+  for (const r of focus) {
+    const why = [r === sorted[0] && r.d > 0 ? "มากสุดวันนี้" : "", r.big ? "แรงผิดปกติ" : ""].filter(Boolean).join(" และ");
+    out.push(`${r.d >= 0 ? "🟢" : "🔴"} ${nm(r.c)}: เงิน${r.d >= 0 ? "เข้า" : "ออก"}${why}`);
     out.push(`24 ชม.: ${sign(r.d)} (${pc(r.dp, 2)} ของยอดบนเชน)`);
     out.push(`แรงกว่าการขยับปกติต่อวัน: ${times(r.x30)} (เฉลี่ย 30 วัน), ${times(r.x90)} (เฉลี่ย 3 เดือน)`);
     out.push(`ยอดรวมตอนนี้ ${usd(r.now)} เทียบ 30 วันก่อน ${pc(r.p30)} เทียบ 3 เดือนก่อน ${pc(r.p90)}`);
@@ -72,7 +75,7 @@ async function main() {
   }
   if (rows.length < 5) throw new Error("ข้อมูลไม่พอ ไม่ส่ง");
   const top = [...rows].sort((a, b) => b.d - a.d);
-  for (const r of [...top.filter(r => r.big), top[0]].slice(0, 3)) {
+  for (const r of pick(top)) {
     try {
       const x = await get(`${LL}/overview/fees/${encodeURIComponent(r.c)}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`);
       apps[r.c] = (x.protocols || []).filter(p => !["Stablecoin Issuer", "Chain"].includes(p.category) && p.total24h > 0)
