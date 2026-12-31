@@ -78,7 +78,7 @@ async function main() {
   for (const r of pick(top)) {
     try {
       const x = await get(`${LL}/overview/fees/${encodeURIComponent(r.c)}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`);
-      apps[r.c] = (x.protocols || []).filter(p => !["Stablecoin Issuer", "Chain"].includes(p.category) && p.total24h > 0)
+      apps[r.c] = (x.protocols || []).filter(p => !/stablecoin|chain|builder|mev/i.test(p.category || "") && p.total24h > 0)
         .sort((a, b) => b.total24h - a.total24h).slice(0, 3).map(p => [p.displayName || p.name, p.total24h]);
     } catch (e) { console.log(`fees ${r.c}: ${e.message}`); }
   }
