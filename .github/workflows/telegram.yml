@@ -1,0 +1,23 @@
+name: Telegram daily summary
+on:
+  workflow_dispatch: # กดเองหรือให้ตัวตั้งเวลาภายนอกเรียก = ส่งจริง
+  push:
+    branches: [main]
+    paths: [scripts/telegram.mjs, .github/workflows/telegram.yml] # แก้โค้ด = ดูตัวอย่างเฉย ๆ ไม่ส่ง
+permissions:
+  contents: read
+concurrency:
+  group: telegram
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/telegram.mjs ${{ github.event_name == 'workflow_dispatch' && '--send' || '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
