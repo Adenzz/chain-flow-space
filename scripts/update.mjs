@@ -27,7 +27,7 @@ async function get(url, as = "json", tries = 3) {
       const r = await fetch(url, { headers: { "user-agent": "ChainFlowSpace/1.0 (RSS and data reader)" }, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       return await r[as]();
-    } catch (e) { if (i >= tries) throw e; await wait(E.CF_FAST ? 10 : 4000 * i); }
+    } catch (e) { if (i >= tries) throw e; await wait(E.CF_FAST ? 10 : (e.message === "HTTP 429" ? 20000 : 4000) * i); } // โดนจำกัดความถี่ให้พักนานขึ้น
   }
 }
 const num = (...v) => v.every(Number.isFinite), log = [];
@@ -66,7 +66,8 @@ let PROT = null;
 await part("protocols", async () => { PROT = await get(LL + "/protocols"); if (!Array.isArray(PROT) || PROT.length < 1000) { PROT = null; throw new Error("รายชื่อไม่ครบ"); } });
 if (PROT) for (const c of CHAINS) await part("apps " + c, async () => {
   const id = encodeURIComponent(c), key = c === "BSC" ? "Binance" : c;
-  const [F, U] = await Promise.all(["fees", "active-users"].map(k => get(`${LL}/overview/${k}/${id}${Q}`).then(x => x.protocols || []).catch(e => { log.push(`${k} ${c}: ${e.message}`); return []; })));
+  // ใช้เฉพาะ API ฟรีของ DefiLlama (จำนวนผู้ใช้งานไม่อยู่ในรายการฟรี จึงไม่ดึงและไม่เผยแพร่)
+  const F = await get(`${LL}/overview/fees/${id}${Q}`).then(x => x.protocols || []).catch(e => { log.push(`fees ${c}: ${e.message}`); return []; });
   // แอปมีม = แท่นออกเหรียญและบอตเทรด นับจากค่าธรรมเนียมที่ผู้ใช้จ่ายบนเชนนี้
   if (F.length) {
     const M = F.filter(p => MEME_CATS.includes(p.category) || p.displayName === "pump.fun Mobile App");
@@ -77,17 +78,18 @@ if (PROT) for (const c of CHAINS) await part("apps " + c, async () => {
   const pick = (l, n) => l.filter(p => n.includes(p.displayName) || n.includes(p.name)), sum = (l, f) => l.reduce((s, p) => s + (Number(f(p)) || 0), 0), out = {};
   const week = l => { const a = sum(l, p => p.total7d), b = sum(l, p => p.total14dto7d); return b > 0 && a > 0 ? +((a / b - 1) * 100).toFixed(1) : null; };
   for (const a of R[c]) {
-    const t = pick(PROT, a.P), v = pick(DX[c] || [], a.V), f = pick(F, a.V), u = pick(U, a.U), m = {};
+    const t = pick(PROT, a.P), v = pick(DX[c] || [], a.V), f = pick(F, a.V), m = {};
     const tvl = sum(t, p => p.chainTvls?.[key]); if (tvl > 0) { m.t = Math.round(tvl); const w = t.filter(p => p.chainTvls?.[key] > 0 && Number.isFinite(p.change_7d)); if (w.length) m.t7 = +(sum(w, p => p.chainTvls[key] * p.change_7d) / sum(w, p => p.chainTvls[key])).toFixed(1); }
     const vol = sum(v, p => p.total24h), fee = sum(f, p => p.total24h);
     if (vol > 1e5) { m.v = Math.round(vol); if (["dex", "fun", "oracle"].includes(a.z)) m.v7 = week(v); }
     if (fee > 0) { m.f = Math.round(fee); m.f7 = week(f); if (["race", "fun", "oracle"].includes(a.z)) m.by = "f"; }
-    if (u.length) m.u = Math.max(...u.map(p => p.total24h || 0)); // ไม่บวกกัน เพราะกระเป๋าอาจซ้ำ
     for (const k in m) if (m[k] == null) delete m[k];
     out[a.n] = m;
   }
   if (!Object.values(out).some(m => m.t)) throw new Error("ไม่มีตัวเลข"); D.apps[c] = out;
 });
+// ค่ารอบก่อนอาจยังมีจำนวนผู้ใช้ค้างอยู่ ต้องลบออกก่อนเผยแพร่
+for (const l of Object.values(D.apps)) for (const m of Object.values(l)) delete m.u;
 // หมวดเหรียญมีมของ CoinGecko มีเฉพาะบางเชน (BSC มีแค่เหรียญจาก Four.meme)
 await part("meme coins", async () => {
   const l = await get(`${CG}/api/v3/coins/categories`), out = {};

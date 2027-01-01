@@ -59,6 +59,7 @@ h1{display:flex;align-items:center;gap:9px}h1 svg{width:22px;height:22px;fill:no
   <div>
     <h1><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5C17 6 17.5 9 15.6 12"/></svg>Chain Flow Space</h1>
     <div class="sub" id="status" role="status"></div>
+    <div class="credit">Data: <a href="https://defillama.com" target="_blank" rel="noopener">DefiLlama</a></div>
     <div class="seg" id="view" role="group" aria-label="มุมมอง" data-ena="View"><button id="vsys" aria-pressed="true">ทั้งระบบ</button><button id="vpl" aria-pressed="false">ดาว</button></div>
     <div id="head"></div>
   </div>
@@ -160,6 +161,7 @@ dl{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin:12px 0;font-
 #tofun{width:100%;margin:2px 0}
 .zone small{display:block;font-size:11px;font-weight:500;opacity:.78;margin-top:2px;text-align:left}.zone{padding-top:4px;padding-bottom:4px}
 #board h3,#detail h3{font:600 15px/1.3 var(--disp);margin:14px 0 6px}
+.credit{font-size:12px;line-height:1.5;color:var(--dim);pointer-events:auto}.credit a{color:var(--text);text-underline-offset:2px}
 .coins{list-style:none;margin:0;padding:0}.coins li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.coins li>div:first-child{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}.coins li>div:nth-child(2){text-align:right;white-space:nowrap}.coins li>a,.coins li>.sub{grid-column:1/-1;font-size:12.5px;line-height:1.4}.coins a{color:var(--in)}
 #board .news{border-top:0;padding-top:0}
 @media(max-width:860px){
@@ -276,8 +278,8 @@ function trend(m){ // [ป้าย, สี, ที่มา]
 }
 const ARROW=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9 7h8v8"/></svg>`;
 const dom=u=>new URL(u).hostname.replace(/^www\./,"");
-// เรียงตามผู้ใช้ แล้วค่อยตามค่าธรรมเนียมและเงินฝาก
-const ranked=(c,z)=>{const M=APPS[c.n]||{},k=a=>{const m=M[a.n]||{};return(m.u||0)*1e12+(m.f||0)*1e3+(m.t||0)/1e6};return DAPPS[c.n].filter(a=>!z||a.z===z).sort((a,b)=>k(b)-k(a))};
+// เรียงตามค่าธรรมเนียม แล้วค่อยตามเงินฝาก
+const ranked=(c,z)=>{const M=APPS[c.n]||{},k=a=>{const m=M[a.n]||{};return(m.f||0)*1e3+(m.t||0)/1e6};return DAPPS[c.n].filter(a=>!z||a.z===z).sort((a,b)=>k(b)-k(a))};
 // ป้ายร้านเหนือแผง: ลิงก์ตรงไป dApp ของเมืองที่กำลังดู
 function shops(){const b=$("shops"),L=sel>=0&&zoneSel?ranked(CHAINS[sel],zoneSel).filter(a=>a.url):[];b.hidden=!L.length;
   b.innerHTML=(L.length&&/fun|race/.test(zoneSel)?`<em>${t2("ความเสี่ยงสูงมาก","Very high risk")}</em>`:"")+L.map(a=>`<a href="${a.url}" target="_blank" rel="noopener noreferrer"><b>${a.n}${ARROW}</b><span>${dom(a.url)}</span></a>`).join("")}
@@ -285,12 +287,12 @@ function appsHTML(c){
   const L=DAPPS[c.n],zs=[...new Set(L.map(a=>a.z))],M=APPS[c.n]||{},Z=ZONES[zoneSel],has=Object.keys(M).length;
   const chip=(z,t)=>`<button class="chip" data-z="${z}" aria-pressed="${(zoneSel||"")===z}">${t}</button>`;
   const card=a=>{const m=M[a.n],t=trend(m),st=[];
-    st.push([t2("ผู้ใช้ 24 ชม.","Users, 24h"),m?.u?`${nf(m.u)} (${crowd(m.u)})`:t2("ไม่มีข้อมูล","No data")]);if(m?.t>=1e5)st.push([t2("เงินฝากบนเชนนี้","Deposits on this chain"),usd(m.t)]);if(m?.v>=1e5)st.push([t2("วอลลุ่ม 24 ชม.","Volume, 24h"),usd(m.v)]);else if(m?.f>=1e3)st.push([t2("ค่าธรรมเนียม 24 ชม.","Fees, 24h"),m.f>=1e5?usd(m.f):"$"+nf(m.f)]);
-    return`<article class="app"><div class="ah"><b>${a.n}</b>${t?`<span class="tr ${t[1]}">${t[0]}</span>`:""}${a.url?`<a class="go" href="${a.url}" target="_blank" rel="noopener noreferrer" aria-label="${t2("เปิด","Open")} ${dom(a.url)}">${dom(a.url)}${ARROW}</a>`:""}</div><p>${t2(a.d,a.e)}</p><dl>${st.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>${t?`<div class="why">${t[2]}</div>`:""}${a.url||a.z==="oracle"?"":`<div class="why">${t2("ยังยืนยันลิงก์ทางการไม่ได้ จึงไม่ใส่ลิงก์","Official link not confirmed yet, so none is shown")}</div>`}</article>`};
+    if(m?.t>=1e5)st.push([t2("เงินฝากบนเชนนี้","Deposits on this chain"),usd(m.t)]);if(m?.v>=1e5)st.push([t2("วอลลุ่ม 24 ชม.","Volume, 24h"),usd(m.v)]);else if(m?.f>=1e3)st.push([t2("ค่าธรรมเนียม 24 ชม.","Fees, 24h"),m.f>=1e5?usd(m.f):"$"+nf(m.f)]);
+    return`<article class="app"><div class="ah"><b>${a.n}</b>${t?`<span class="tr ${t[1]}">${t[0]}</span>`:""}${a.url?`<a class="go" href="${a.url}" target="_blank" rel="noopener noreferrer" aria-label="${t2("เปิด","Open")} ${dom(a.url)}">${dom(a.url)}${ARROW}</a>`:""}</div><p>${t2(a.d,a.e)}</p><dl>${st.length?st.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join(""):`<dt>${t2("ตัวเลข","Figures")}</dt><dd>${t2("ไม่มีข้อมูล","No data")}</dd>`}</dl>${t?`<div class="why">${t[2]}</div>`:""}${a.url||a.z==="oracle"?"":`<div class="why">${t2("ยังยืนยันลิงก์ทางการไม่ได้ จึงไม่ใส่ลิงก์","Official link not confirmed yet, so none is shown")}</div>`}</article>`};
   const show=ranked(c,zoneSel);
   return`<div class="chips">${chip("",t2("ทั้งหมด","All"))}${zs.map(z=>chip(z,`${ZONES[z].t} (${ZONES[z].a})`)).join("")}</div>${zoneSel==="fun"?`<div class="note">${MEME_DEF()}</div>`:""}${Z?`<div class="note">${Z.s}</div>${Z.w?`<div class="warn">${Z.w}</div>`:""}`:""}
-  ${has?"":`<div class="note">${t2("ตัวเลขผู้ใช้และเทรนด์มีเฉพาะบนเว็บ","User numbers and trends are only on")} adenzz.github.io/chain-flow-space</div>`}${show.map(card).join("")}
-  <div class="note">${t2("ผู้ใช้นับจากจำนวนกระเป๋า หนึ่งคนอาจมีหลายกระเป๋าหรือเป็นบอต ข้อมูลจาก DefiLlama เป็นข้อมูลแนะนำให้รู้จัก ไม่ใช่คำแนะนำให้ใช้หรือลงทุน ตรวจชื่อโดเมนก่อนเชื่อมกระเป๋าทุกครั้ง","Users are wallet counts. One person can have many wallets, and some are bots. Data from DefiLlama. This is information, not a recommendation to use or invest. Always check the domain before connecting a wallet")}</div>`;
+  ${has?"":`<div class="note">${t2("ตัวเลขและเทรนด์ของ dApp มีเฉพาะบนเว็บ","dApp figures and trends are only on")} adenzz.github.io/chain-flow-space</div>`}${show.map(card).join("")}
+  <div class="note">${t2("เป็นข้อมูลแนะนำให้รู้จัก ไม่ใช่คำแนะนำให้ใช้หรือลงทุน ตรวจชื่อโดเมนก่อนเชื่อมกระเป๋าทุกครั้ง","This is information, not a recommendation to use or invest. Always check the domain before connecting a wallet")}</div>`;
 }
 // แผงเลื่อนขึ้นลงบนจอแคบ: ย่อ / ครึ่ง / เต็ม
 const sheet={snap:1,h:0,drag:null,on:()=>innerWidth<=860,
@@ -298,7 +300,7 @@ const sheet={snap:1,h:0,drag:null,on:()=>innerWidth<=860,
   set(h,anim=true){this.h=h;const d=$("detail");d.classList.toggle("dragging",!anim);document.documentElement.style.setProperty("--sh",h+"px");document.body.classList.toggle("sheetfull",this.on()&&h>innerHeight*.5)},
   go(n){this.snap=Math.max(0,Math.min(2,n));this.set(this.sizes()[this.snap]);const g=$("grab");if(g)g.setAttribute("aria-expanded",this.snap>0)},
   init(){const d=$("detail");
-    d.addEventListener("pointerdown",e=>{if(!this.on()||e.button||!e.target.closest(".hd")||e.target.closest("#back"))return;this.drag={y:e.clientY,h:this.h,t:performance.now(),ly:e.clientY,v:0,m:0};d.setPointerCapture(e.pointerId)});
+    d.addEventListener("pointerdown",e=>{if(!this.on()||e.button||!e.target.closest(".hd")||e.target.closest("#back,a"))return;this.drag={y:e.clientY,h:this.h,t:performance.now(),ly:e.clientY,v:0,m:0};d.setPointerCapture(e.pointerId)});
     d.addEventListener("pointermove",e=>{const g=this.drag;if(!g)return;const n=performance.now(),s=this.sizes();g.v=.7*g.v+.3*(g.ly-e.clientY)/Math.max(1,n-g.t);g.t=n;g.ly=e.clientY;g.m=Math.max(g.m,Math.abs(e.clientY-g.y));if(g.m>4)this.set(Math.max(s[0]-14,Math.min(s[2],g.h+g.y-e.clientY)),false)});
     const end=e=>{const g=this.drag;if(!g)return;this.drag=null;if(g.m<=4){if(e.type==="pointerup")this.go(this.snap===0?1:0);return}
       const s=this.sizes(),v=performance.now()-g.t>90?0:g.v;if(Math.abs(v)>.45){const up=v>0,c=s.findIndex((x,i)=>up?x>this.h+4:x>=this.h-4);this.go(up?(c<0?2:c):Math.max(0,(c<0?3:c)-1))}else this.go(s.reduce((b,x,i)=>Math.abs(x-this.h)<Math.abs(s[b]-this.h)?i:b,0))};
@@ -328,7 +330,7 @@ function detail(c,what){
   const tr=(k,name,fn)=>`<tr class="${mode===k?"on":""}"><th scope="row">${name}</th>${R.map(r=>`<td>${fn(r)}</td>`).join("")}</tr>`;
   const sub1=mode==="flow"?`<span class="${cls(f.d)}">${pct(f.p)}</span> ${t2("ใน","in")} ${RN[range]}`:mode==="trade"?`${t2("วอลลุ่ม DEX ใน","DEX volume,")} ${RN[range]}`:`${t2("ฝากใน DeFi","in DeFi,")} <span class="${t.p<0?"out":"in"}">${pct(t.p)}</span> ${t2("ใน","in")} ${RN[range]}`;
   const old=[!live&&t2("เงินไหล","flow"),!liveDx[c.n]&&t2("เทรด","trading"),!liveTv[c.n]&&"DeFi"].filter(Boolean);
-  $("detail").innerHTML=`<div class="hd"><button class="grab" id="grab" aria-label="${t2("ย่อหรือขยายแผงข้อมูล","Collapse or expand the panel")}"></button><div class="name">${c.n}</div><div class="sub">${zoneSel?ZONES[zoneSel].t+" ("+ZONES[zoneSel].a+") "+DAPPS[c.n].filter(a=>a.z===zoneSel).length+t2(" dApp",DAPPS[c.n].filter(a=>a.z===zoneSel).length>1?" dApps":" dApp"):t2(...KINDS[c.n])}</div></div>
+  $("detail").innerHTML=`<div class="hd"><button class="grab" id="grab" aria-label="${t2("ย่อหรือขยายแผงข้อมูล","Collapse or expand the panel")}"></button><div class="name">${c.n}</div><div class="sub">${zoneSel?ZONES[zoneSel].t+" ("+ZONES[zoneSel].a+") "+DAPPS[c.n].filter(a=>a.z===zoneSel).length+t2(" dApp",DAPPS[c.n].filter(a=>a.z===zoneSel).length>1?" dApps":" dApp"):t2(...KINDS[c.n])}</div>${CREDIT}</div>
   <div class="tabs" role="tablist"><button role="tab" data-tab="info" aria-selected="${tab==="info"}">${t2("ภาพรวม","Overview")}</button><button role="tab" data-tab="apps" aria-selected="${tab==="apps"}">${t2("ย่าน dApp","dApps")} ${DAPPS[c.n].length}</button></div>
   ${tab==="apps"?appsHTML(c):`${mode==="meme"?memeBlock(c):`<div class="big">${big(c)}</div><div>${sub1}</div>`}
   <table><thead><tr><th></th>${R.map(r=>`<th scope="col">${RN[r]}</th>`).join("")}</tr></thead><tbody>
@@ -362,6 +364,7 @@ function memeAnswers(){
     +card(hot&&memeA(hot).t>0?t2("เทรนด์กำลังมา","Trending up"):t2("ทุกเชนแผ่วลง ที่แผ่วน้อยสุด","All cooling. Slowest decline"),hot,hot&&heat(memeA(hot).t),t2("ค่าธรรมเนียมแอปมีม 7 วันเทียบสัปดาห์ก่อน","7-day meme app fees vs prior week"));
 }
 const MEME_DEF=()=>t2("มีมคอย คือเหรียญที่เกิดจากมุกหรือกระแสในอินเทอร์เน็ต ราคาขึ้นกับความสนใจของคนเป็นหลัก ส่วนใหญ่ไม่มีธุรกิจหรือรายได้รองรับ","A memecoin is a token born from an internet joke or trend. Its price depends mostly on attention, and most have no business or revenue behind them");
+const CREDIT=`<div class="credit">Data: <a href="https://defillama.com" target="_blank" rel="noopener">DefiLlama</a></div>`;
 const newsLi=i=>`<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(t2(i.th||i.title,i.title))}</a>${i.th&&lang==="th"?`<span class="en" lang="en">${esc(i.title)}</span>`:""}<span class="sub">${esc(i.source)}, ${ago(i.t)}</span></li>`;
 const memeNews=()=>(NEWS?.items||[]).filter(i=>i.meme&&/^https?:/.test(i.url)&&Date.now()-i.t<30*864e5);
 function coinList(chains,max){ // เหรียญที่วอลลุ่มเข้ามากสุด พร้อมข่าวที่พูดถึงเหรียญนั้น
@@ -378,7 +381,7 @@ const MEME_NOTE=()=>t2("ค่าธรรมเนียมคือเงิ�
 function board(){
   const b=$("board");b.hidden=mode!=="meme"||sel>=0;if(b.hidden)return;
   const keep=b.scrollTop,L=order().map(i=>{const c=CHAINS[i],a=memeA(c),d=mcDiff(c);return`<tr data-go="${i}" tabindex="0" style="--c:${c.col}"><th scope="row"><i class="dot"></i>${short(c)}${c.n==="BSC"?"*":""}</th><td>${a?cash(a.d):"-"}</td><td>${a&&a.w>=1e5?heat(a.t):"-"}</td><td class="${d==null?"":d<0?"out":"in"}">${d==null?"-":signed(d)}</td></tr>`}).join("");
-  b.innerHTML=`<div class="bh"><div class="name">${t2("มีมคอย","Memecoins")}</div><button id="fold" aria-expanded="${boardOpen}">${boardOpen?t2("ย่อ","Hide"):t2("เปิด","Show")}</button></div>`+(!boardOpen?"":!MEME?`<p class="note">${t2("ข้อมูลมีมยังไม่พร้อม ดูได้บนเว็บ adenzz.github.io/chain-flow-space หลังข้อมูลรอบใหม่อัปเดต","Meme data is not ready. See adenzz.github.io/chain-flow-space after the next data update")}</p>`:
+  b.innerHTML=`<div class="bh"><div><div class="name">${t2("มีมคอย","Memecoins")}</div>${CREDIT}</div><button id="fold" aria-expanded="${boardOpen}">${boardOpen?t2("ย่อ","Hide"):t2("เปิด","Show")}</button></div>`+(!boardOpen?"":!MEME?`<p class="note">${t2("ข้อมูลมีมยังไม่พร้อม ดูได้บนเว็บ adenzz.github.io/chain-flow-space หลังข้อมูลรอบใหม่อัปเดต","Meme data is not ready. See adenzz.github.io/chain-flow-space after the next data update")}</p>`:
     `<p class="note">${MEME_DEF()}</p><div class="warn">${ZONES.fun.w}</div><div class="answers">${memeAnswers()}</div>${memeStories(null,6)}${coinList(CHAINS,6)}<h3>${t2("เทียบทุกเชน","All chains")}</h3><table><thead><tr><th>${t2("เชน","Chain")}</th><th>${t2("แอปมีม 24 ชม.","App fees 24h")}</th><th>${t2("เทรนด์ 7 วัน","7d trend")}</th><th>${t2("มูลค่า 24 ชม.","Value 24h")}</th></tr></thead><tbody>${L}</tbody></table><p class="note">${MEME_NOTE()}</p>`);
   b.scrollTop=keep;$("fold").onclick=()=>{boardOpen=!boardOpen;board()};
   b.querySelectorAll("[data-go]").forEach(e=>{e.onclick=()=>go(+e.dataset.go);e.onkeydown=k=>{if(k.key==="Enter")go(+e.dataset.go)}});

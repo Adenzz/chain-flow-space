@@ -43,7 +43,7 @@ export function message(rows, apps, missing, when = new Date()) {
   const day = when.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric" });
   const sorted = [...rows].sort((a, b) => b.d - a.d);
   const focus = pick(sorted);
-  const out = [`📡 Chain Flow Space — ${day}`, "เงิน stablecoin เข้า/ออกแต่ละเชน (24 ชม.ล่าสุด)", ""];
+  const out = [`📡 Chain Flow Space — ${day}`, "เงิน stablecoin เข้า/ออกแต่ละเชน (24 ชม.ล่าสุด)", "Data: DefiLlama https://defillama.com", ""];
   for (const r of focus) {
     const why = [r === sorted[0] && r.d > 0 ? "มากสุดวันนี้" : "", r.big ? "แรงผิดปกติ" : ""].filter(Boolean).join(" และ");
     out.push(`${r.d >= 0 ? "🟢" : "🔴"} ${nm(r.c)}: เงิน${r.d >= 0 ? "เข้า" : "ออก"}${why}`);
@@ -56,7 +56,7 @@ export function message(rows, apps, missing, when = new Date()) {
   out.push("ทุกเชน");
   for (const r of sorted) out.push(`${r.d >= 0 ? "▲" : "▼"} ${nm(r.c)} ${sign(r.d)}`);
   if (missing.length) out.push("ดึงข้อมูลไม่ได้รอบนี้: " + missing.map(nm).join(", "));
-  out.push("", "แอปที่แสดงคือแอปที่คึกคัก ไม่ได้แปลว่าเงินก้อนนี้ไหลเข้าแอปนั้น", "ข้อมูลจาก DefiLlama • ไม่ใช่คำแนะนำการลงทุน", SITE);
+  out.push("", "แอปที่แสดงคือแอปที่คึกคัก ไม่ได้แปลว่าเงินก้อนนี้ไหลเข้าแอปนั้น", "ไม่ใช่คำแนะนำการลงทุน", SITE);
   return out.join("\n");
 }
 
